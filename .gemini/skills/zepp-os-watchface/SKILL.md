@@ -195,6 +195,8 @@ Zepp OS provides native support for user-customizable slots (complications) and 
    The mask represents the selection border/focus indicator and must only appear during customization.
 3. **Custom Type ID Range**:
    Official system types are low integers. For custom types (e.g., custom colors, custom biometric layouts), IDs **must be $\ge 100000$ (`0x186a0` to `UINT32_MAX`)**:
+4. **High-Contrast Light `tips_BG` Tooltip Pill (Mandatory)**:
+   Zepp OS firmware renders the edit-mode tooltip label (`title_en`, `title_sc`, `title_tc`) in **hardcoded black (`#000000`)** — there is no property to change the tooltip text color. Therefore, `tips_BG` (e.g. `editor/tips.png`, typically `156×30` or `164×28`) **MUST use a light background fill** (e.g. `#ECECEC` or `#ECF0E4`, alpha `245–248`) with an optional subtle border. Never use a dark fill for `tips_BG`, or the black label text will be unreadable on the watch.
 
 ```javascript
 const EDIT_TYPES = {
@@ -541,3 +543,5 @@ zeus preview --target "Amazfit T-Rex 3 Pro (48mm)"
 | **Gray elements appear bluish or greenish** | RGB888 color quantization to RGB565 | Ensure channels are identical: $R = G = B$ (e.g., `0x2A2A2A`). |
 | **Zeus build interactive prompt freezes agent** | Incomplete target identifier | Use exact full device string: `zeus build --target "Amazfit T-Rex 3 Pro (48mm)"`. |
 | **Missing custom complication preview** | Custom type ID $< 100000$ | Ensure custom `type` values in `optional_types` are $\ge 100000$. |
+| **Edit-mode tooltip text (`title_en`) is invisible / unreadable** | Firmware renders `WATCHFACE_EDIT_GROUP` tooltip text in hardcoded black (`#000000`) | Generate `tips_BG` (`editor/tips.png`) with a light, high-contrast background fill (e.g., `#ECECEC` / `#ECF0E4`), never a dark background. |
+| **Swapped `W.IMG` sprite clips on the right (e.g. `NOV` → `NO\`)** | `W.IMG` created without explicit `w, h` locks its width to the initial PNG | Initialize dynamic `W.IMG` widgets with generous `w, h` and always update via `setProperty(prop.MORE, { x, y, w, h, src })`. |

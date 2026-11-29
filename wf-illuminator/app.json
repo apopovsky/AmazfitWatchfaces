@@ -1,0 +1,67 @@
+{
+  "configVersion": "v3",
+  "app": {
+    "appId": 1199007,
+    "appName": "TR3X Illuminator",
+    "appType": "watchface",
+    "version": {
+      "code": 2,
+      "name": "1.0.1"
+    },
+    "icon": "icon.png",
+    "vender": "apopo",
+    "description": "TR3X Illuminator Casio AE-1000W retro LCD watchface for Amazfit T-Rex 3 Pro 48mm with weather, 2x2 customizable biometric grid, circular battery radar dial, live HR, and white 7-segment AOD."
+  },
+  "permissions": [
+    "data:user.hd.pai",
+    "data:user.hd.heart_rate",
+    "data:user.hd.calorie",
+    "data:user.hd.step",
+    "data:user.hd.distance",
+    "data:user.hd.spo2"
+  ],
+  "runtime": {
+    "apiVersion": {
+      "compatible": "3.6.0",
+      "target": "3.6.0",
+      "minVersion": "3.6"
+    },
+    "type": 2
+  },
+  "targets": {
+    "rocky": {
+      "module": {
+        "watchface": {
+          "path": "watchface/index",
+          "main": 1,
+          "editable": 1,
+          "lockscreen": 1
+        }
+      },
+      "platforms": [
+        {
+          "name": "Rocky",
+          "deviceSource": 10551552
+        },
+        {
+          "name": "RockyWN",
+          "deviceSource": 10551553
+        },
+        {
+          "name": "RockyW",
+          "deviceSource": 10551555
+        }
+      ],
+      "designWidth": 480
+    }
+  },
+  "i18n": {
+    "en-US": {
+      "appName": "TR3X Illuminator"
+    },
+    "es-ES": {
+      "appName": "TR3X Illuminator"
+    }
+  },
+  "defaultLanguage": "es-ES"
+}

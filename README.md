@@ -7,6 +7,8 @@ Custom Zepp OS watchfaces for the **Amazfit T-Rex 3 Pro (48mm)**, written in Jav
 | [TR3X Tactical](#tr3x-tactical) | [`wf-tactical-amber`](wf-tactical-amber) | 1.0.0 |
 | [TR3X Minimal](#tr3x-minimal) | [`wf-minimal-grid`](wf-minimal-grid) | 1.0.0 |
 | [TR3X Lavender](#tr3x-lavender) | [`wf-dual-lavender`](wf-dual-lavender) | 1.0.0 |
+| [TR3X World Timer](#tr3x-world-timer) | [`wf-world-timer`](wf-world-timer) | 1.2.1 |
+| [TR3X Illuminator](#tr3x-illuminator) | [`wf-illuminator`](wf-illuminator) | 1.0.1 |
 
 ## How to install (QR)
 
@@ -39,6 +41,20 @@ Thin side arcs for steps (left) and calories (right), battery capsule, date, and
 **Customizable on the watch:** theme + left pill color, minutes + right pill color.
 
 <img src="docs/lavender_preview.png" width="320" alt="TR3X Lavender preview"> <img src="docs/lavender_qr.png" width="260" alt="TR3X Lavender install QR">
+
+## TR3X World Timer
+
+Retro Casio World Timer olive-LCD dashboard with bezel-concentric chamfered panels, weather capsule, 12-segment circular battery ring, configurable 7-segment progress bar (Steps by default), 4 customizable biometric slots (`HRV | RHR | BIO | PAI`), compact live heart rate pill, and clean white 7-segment AOD.
+**Customizable on the watch:** 7-segment progress bar metric (`STEPS`, `KCAL`, `PAI`, `DIST`, `SPO2`, `BATT`) and 4 biometric data slots (`HRV`, `RHR`, `BIO`, `PAI`, `STP`, `CAL`, `KM`, `SPO2`, `ALT`, `BAT`).
+
+<img src="docs/world_timer_preview.png" width="460" alt="TR3X World Timer preview"> <img src="docs/world_timer_qr.png" width="240" alt="TR3X World Timer install QR">
+
+## TR3X Illuminator
+
+Classic Casio AE-1000W Illuminator round layout with ribbed dark faceplate, upper-left weather trapezoid, 2×2 customizable biometric LCD grid, circular 12-segment battery radar dial, sweeping curved lower LCD with 7-segment clock, live heart rate, bold Spanish date (`SAB | 28 NOV`), and white 7-segment AOD.
+**Customizable on the watch:** 4 biometric data slots in the 2×2 grid (`HRV`, `RHR`, `BIO`, `PAI`, `STP`, `CAL`, `KM`, `SPO2`, `ALT`, `BAT`).
+
+<img src="docs/illuminator_preview.png" width="460" alt="TR3X Illuminator preview"> <img src="docs/illuminator_qr.png" width="240" alt="TR3X Illuminator install QR">
 
 ---
 
