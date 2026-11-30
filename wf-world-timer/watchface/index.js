@@ -1,6 +1,6 @@
 import * as ui from '@zos/ui'
 import * as sensor from '@zos/sensor'
-import { GLYPH_METRICS, DATA_FIELDS, BAR_FIELDS } from './glyphs'
+import { GLYPH_METRICS, DATA_FIELDS, BAR_FIELDS, RING_FIELDS, PILL_FIELDS } from './glyphs'
 
 const W = ui.widget || (typeof hmUI !== 'undefined' && hmUI.widget)
 const PROP = ui.prop || (typeof hmUI !== 'undefined' && hmUI.prop)
@@ -9,19 +9,54 @@ const SL = ui.show_level || (typeof hmUI !== 'undefined' && hmUI.show_level)
 
 const EDIT_FIELD_IDS = [101, 102, 103, 104]
 const EDIT_BAR_ID = 105
+const EDIT_RING_ID = 106
+const EDIT_PILL_ID = 107
 const FIELD_BASES = [100100, 100200, 100300, 100400]
 const BAR_BASE = 100500
+const RING_BASE = 100600
+const PILL_BASE = 100700
 const DEFAULT_FIELD_IDXS = [0, 1, 2, 3] // HRV, RHR, BIO, PAI
 const DEFAULT_BAR_IDX = 0 // STEPS
+const DEFAULT_RING_IDX = 0 // BATT
+const DEFAULT_PILL_IDX = 0 // HR
 
 const DATA_FONT_LCD = Array.from({ length: 10 }, (_, i) => `data/lcd/${i}.png`)
+const DATA_FONT_HR = Array.from({ length: 10 }, (_, i) => `data/hr/${i}.png`)
+const DATA_FONT_BATT_SM = Array.from({ length: 10 }, (_, i) => `data/batt_sm/${i}.png`)
 const DATA_FONT_TEMP = Array.from({ length: 10 }, (_, i) => `data/temp/${i}.png`)
 const WEATHER_IMAGES = Array.from({ length: 29 }, (_, i) => `icons/weather/${i}.png`)
+const BATT_RING_IMAGES = Array.from({ length: 13 }, (_, i) => `batt_ring/${i}.png`)
 
 const SYSTEM_FIELD_DT = {
   hrv: 'HRV',
   bio: 'BIO_CHARGE',
   pai: 'PAI_WEEKLY',
+}
+
+const SYSTEM_RING_DT = {
+  bio: 'BIO_CHARGE',
+  pai: 'PAI_WEEKLY',
+  hr: 'HEART',
+}
+
+const SYSTEM_PILL_DT = {
+  hr: 'HEART',
+  hrv: 'HRV',
+  bio: 'BIO_CHARGE',
+  pai: 'PAI_WEEKLY',
+}
+
+const PILL_CLICK_DT = {
+  hr: 'HEART',
+  rhr: 'HEART',
+  steps: 'STEP',
+  cal: 'CAL',
+  dist: 'DISTANCE',
+  pai: 'PAI_WEEKLY',
+  bio: 'BIO_CHARGE',
+  hrv: 'HRV',
+  spo2: 'SPO2',
+  batt: 'BATTERY',
 }
 
 function resolveDataType(key) {
@@ -154,11 +189,61 @@ WatchFace({
       tips_margin: 4,
     })
 
+    const ringGroup = ui.createWidget(W.WATCHFACE_EDIT_GROUP, {
+      edit_id: EDIT_RING_ID,
+      x: 281,
+      y: 53,
+      w: 118,
+      h: 118,
+      select_image: 'editor/select_ring.png',
+      un_select_image: 'editor/unselect_ring.png',
+      default_type: RING_BASE + DEFAULT_RING_IDX,
+      optional_types: RING_FIELDS.map((r, idx) => ({
+        type: RING_BASE + idx,
+        preview: `editor/ring_${r.key}.png`,
+        title_en: `Anillo: ${r.label}`,
+        title_sc: `Anillo: ${r.label}`,
+        title_tc: `Anillo: ${r.label}`,
+      })),
+      count: RING_FIELDS.length,
+      tips_BG: 'editor/tips.png',
+      tips_x: -38,
+      tips_y: 122,
+      tips_width: 156,
+      tips_margin: 4,
+    })
+
+    const pillGroup = ui.createWidget(W.WATCHFACE_EDIT_GROUP, {
+      edit_id: EDIT_PILL_ID,
+      x: 156,
+      y: 385,
+      w: 168,
+      h: 52,
+      select_image: 'editor/select_pill.png',
+      un_select_image: 'editor/unselect_pill.png',
+      default_type: PILL_BASE + DEFAULT_PILL_IDX,
+      optional_types: PILL_FIELDS.map((p, idx) => ({
+        type: PILL_BASE + idx,
+        preview: `editor/pill_${p.key}.png`,
+        title_en: `Inferior: ${p.label}`,
+        title_sc: `Inferior: ${p.label}`,
+        title_tc: `Inferior: ${p.label}`,
+      })),
+      count: PILL_FIELDS.length,
+      tips_BG: 'editor/tips.png',
+      tips_x: 6,
+      tips_y: -36,
+      tips_width: 156,
+      tips_margin: 4,
+    })
+
     const readConfig = () => ({
       fields: fieldGroups.map((grp, slotIdx) =>
         DATA_FIELDS[readIndex(grp, FIELD_BASES[slotIdx], DATA_FIELDS.length, DEFAULT_FIELD_IDXS[slotIdx])],
       ),
       bar: BAR_FIELDS[readIndex(barGroup, BAR_BASE, BAR_FIELDS.length, DEFAULT_BAR_IDX)],
+      ring: RING_FIELDS[readIndex(ringGroup, RING_BASE, RING_FIELDS.length, DEFAULT_RING_IDX)],
+      pill: PILL_FIELDS[readIndex(pillGroup, PILL_BASE, PILL_FIELDS.length, DEFAULT_PILL_IDX)],
     })
 
     let cfg = readConfig()
@@ -182,11 +267,11 @@ WatchFace({
       show_level: showAod,
     })
 
-    // 3. Upper-Left Weather LCD Capsule (50x42 dark icon + tightly cropped °C temp)
+    // 3. Upper-Left Weather LCD Capsule (50x42 dark icon + larger tightly spaced °C temp dead-centered at cy=98)
     const weatherDt = resolveDataType('WEATHER')
     if (weatherDt !== undefined) {
       ui.createWidget(W.IMG_LEVEL, {
-        x: 96,
+        x: 104,
         y: 77,
         w: 50,
         h: 42,
@@ -199,11 +284,12 @@ WatchFace({
 
     const weatherCurDt = resolveDataType('WEATHER_CURRENT')
     if (weatherCurDt !== undefined) {
+      const tempH = GLYPH_METRICS.temp_h || 30
       ui.createWidget(W.TEXT_IMG, {
-        x: 150,
-        y: 80,
-        w: 110,
-        h: 38,
+        x: 152,
+        y: Math.round(98 - tempH / 2),
+        w: 108,
+        h: tempH + 4,
         font_array: DATA_FONT_TEMP,
         negative_image: 'data/temp/minus.png',
         unit_en: 'data/temp/degc.png',
@@ -217,7 +303,7 @@ WatchFace({
       })
     }
 
-    // 4. Configurable 7-Segment Horizontal Progress Bar (Default: STEPS) + Circular Battery Ring (Upper-Right)
+    // 4. Configurable 7-Segment Horizontal Progress Bar (Default: STEPS) + Configurable Circular Ring (Default: BATT)
     const barLabelWidget = ui.createWidget(W.IMG, {
       x: 60,
       y: 140,
@@ -245,7 +331,57 @@ WatchFace({
       show_level: showNormal,
     })
 
-    const battPctSprites = Array.from({ length: 4 }, () =>
+    const bioRingDt = resolveDataType('BIO_CHARGE')
+    let bioRingLevelWidget = null
+    if (bioRingDt !== undefined) {
+      bioRingLevelWidget = ui.createWidget(W.IMG_LEVEL, {
+        x: 281,
+        y: 53,
+        w: 118,
+        h: 118,
+        image_array: BATT_RING_IMAGES,
+        image_length: BATT_RING_IMAGES.length,
+        type: bioRingDt,
+        show_level: showNormal,
+      })
+      bioRingLevelWidget.setProperty(PROP.VISIBLE, false)
+    }
+
+    const ringLabelWidget = ui.createWidget(W.IMG, {
+      x: 317,
+      y: 88,
+      w: 46,
+      h: 14,
+      src: `ring_labels/${cfg.ring.key}.png`,
+      show_level: showNormal,
+    })
+    ringLabelWidget.setProperty(PROP.VISIBLE, cfg.ring.key !== 'batt')
+
+    const battSmH = GLYPH_METRICS.batt_sm_h || 18
+    const ringSysTextWidgets = {}
+    Object.keys(SYSTEM_RING_DT).forEach((ringKey) => {
+      const dt = resolveDataType(SYSTEM_RING_DT[ringKey])
+      if (dt !== undefined) {
+        const w = ui.createWidget(W.TEXT_IMG, {
+          x: 312,
+          y: Math.round(116 - battSmH / 2),
+          w: 56,
+          h: battSmH + 4,
+          font_array: DATA_FONT_BATT_SM,
+          invalid_image: 'data/batt_sm/invalid.png',
+          align_h: ALIGN.CENTER_H,
+          h_space: 1,
+          type: dt,
+          show_level: showNormal,
+        })
+        w.setProperty(PROP.VISIBLE, false)
+        ringSysTextWidgets[ringKey] = w
+      } else {
+        ringSysTextWidgets[ringKey] = null
+      }
+    })
+
+    const battPctSprites = Array.from({ length: 5 }, () =>
       ui.createWidget(W.IMG, {
         x: 340,
         y: 100,
@@ -355,24 +491,62 @@ WatchFace({
       return { cx, labelWidget, valSprites, imgWidgets }
     })
 
-    // 8. Compact Bottom Heart Rate Pill (Heart + BPM baked in bg.png; up to 3 tight digits centered at x=229)
-    const hrDt = resolveDataType('HEART')
-    if (hrDt !== undefined) {
-      ui.createWidget(W.TEXT_IMG, {
-        x: 202,
-        y: 395,
-        w: 54,
-        h: 32,
-        font_array: DATA_FONT_LCD,
-        invalid_image: 'data/lcd/invalid.png',
-        align_h: ALIGN.CENTER_H,
-        h_space: 1,
-        type: hrDt,
-        show_level: showNormal,
-      })
-    }
+    // 8. Configurable Bottom Compact Metric Pill (Default: Heart Rate; icon + value + unit dead-centered at cy=411)
+    const hrH = GLYPH_METRICS.hr_h || 28
+    const pillIconWidget = ui.createWidget(W.IMG, {
+      x: 169,
+      y: 397,
+      w: 30,
+      h: 28,
+      src: `pill_icons/${cfg.pill.key}.png`,
+      show_level: showNormal,
+    })
 
-    // 9. Touch Shortcuts (Weather & Heart Rate)
+    const pillUnitWidget = ui.createWidget(W.IMG, {
+      x: 261,
+      y: 399,
+      w: 46,
+      h: 24,
+      src: `pill_units/${cfg.pill.key}.png`,
+      show_level: showNormal,
+    })
+
+    const pillSysTextWidgets = {}
+    Object.keys(SYSTEM_PILL_DT).forEach((pillKey) => {
+      const dt = resolveDataType(SYSTEM_PILL_DT[pillKey])
+      if (dt !== undefined) {
+        const w = ui.createWidget(W.TEXT_IMG, {
+          x: 197,
+          y: Math.round(411 - hrH / 2),
+          w: 66,
+          h: hrH + 4,
+          font_array: DATA_FONT_HR,
+          invalid_image: 'data/hr/invalid.png',
+          align_h: ALIGN.CENTER_H,
+          h_space: 1,
+          type: dt,
+          show_level: showNormal,
+        })
+        w.setProperty(PROP.VISIBLE, false)
+        pillSysTextWidgets[pillKey] = w
+      } else {
+        pillSysTextWidgets[pillKey] = null
+      }
+    })
+
+    const pillValSprites = Array.from({ length: 5 }, () =>
+      ui.createWidget(W.IMG, {
+        x: 230,
+        y: Math.round(411 - hrH / 2),
+        w: 36,
+        h: 40,
+        src: 'data/hr/0.png',
+        show_level: showNormal,
+      }),
+    )
+    pillValSprites.forEach((w) => w.setProperty(PROP.VISIBLE, false))
+
+    // 9. Touch Shortcuts (Weather & Dynamic Bottom Metric Pill)
     if (weatherCurDt !== undefined) {
       ui.createWidget(W.IMG_CLICK, {
         x: 84,
@@ -384,17 +558,34 @@ WatchFace({
         show_level: showNormal,
       })
     }
-    if (hrDt !== undefined) {
-      ui.createWidget(W.IMG_CLICK, {
-        x: 160,
-        y: 389,
-        w: 160,
-        h: 44,
-        src: '',
-        type: hrDt,
-        show_level: showNormal,
-      })
-    }
+
+    const pillClickWidgets = {}
+    const seenClickDt = {}
+    Object.keys(PILL_CLICK_DT).forEach((pillKey) => {
+      const dtName = PILL_CLICK_DT[pillKey]
+      if (seenClickDt[dtName] !== undefined) {
+        pillClickWidgets[pillKey] = seenClickDt[dtName]
+        return
+      }
+      const dt = resolveDataType(dtName)
+      if (dt !== undefined) {
+        const cw = ui.createWidget(W.IMG_CLICK, {
+          x: 160,
+          y: 389,
+          w: 160,
+          h: 44,
+          src: '',
+          type: dt,
+          show_level: showNormal,
+        })
+        cw.setProperty(PROP.VISIBLE, false)
+        seenClickDt[dtName] = cw
+        pillClickWidgets[pillKey] = cw
+      } else {
+        seenClickDt[dtName] = null
+        pillClickWidgets[pillKey] = null
+      }
+    })
 
     // 10. Sensors & Dynamic Updates
     const timeSensor = new sensor.Time()
@@ -666,40 +857,251 @@ WatchFace({
       ], 240, 300)
     }
 
-    const updateBattery = () => {
-      const pct = Math.max(0, Math.min(100, batterySensor.getCurrent() || 0))
-      const ringSegs = Math.max(0, Math.min(12, Math.round((pct / 100) * 12)))
-      battRingWidget.setProperty(PROP.SRC, `batt_ring/${ringSegs}.png`)
+    const readCurrentHeartRate = () => {
+      try {
+        const cur = heartSensor.getCurrent()
+        if (typeof cur === 'number' && cur > 0) return cur
+        if (typeof heartSensor.getLast === 'function') {
+          const last = heartSensor.getLast()
+          if (typeof last === 'number' && last > 0) return last
+        }
+      } catch (_e) {}
+      return 0
+    }
 
-      const pctStr = `${pct}%`
-      const bm = GLYPH_METRICS.batt
-      const items = []
-      for (let i = 0; i < pctStr.length; i++) {
-        const key = charToSpriteKey(pctStr[i])
-        const m = bm[key]
-        if (m) items.push({ src: `data/batt/${key}.png`, w: m.w, h: m.h, gap: 1 })
+    const formatRingValue = (ringKey) => {
+      switch (ringKey) {
+        case 'batt': {
+          try {
+            const pct = Math.max(0, Math.min(100, batterySensor.getCurrent() || 0))
+            return `${pct}%`
+          } catch (_e) {
+            return '--'
+          }
+        }
+        case 'steps': {
+          try {
+            const v = stepSensor.getCurrent()
+            if (typeof v !== 'number' || v < 0) return '--'
+            if (v >= 10000) return `${(v / 1000).toFixed(1)}k`
+            return String(v)
+          } catch (_e) {
+            return '--'
+          }
+        }
+        case 'cal': {
+          try {
+            const v = calorieSensor.getCurrent()
+            return typeof v === 'number' && v >= 0 ? String(v) : '--'
+          } catch (_e) {
+            return '--'
+          }
+        }
+        case 'dist': {
+          if (!distanceSensor) return '--'
+          try {
+            const meters = distanceSensor.getCurrent()
+            if (typeof meters !== 'number' || meters < 0) return '--'
+            const km = meters / 1000
+            return km >= 100 ? String(Math.round(km)) : km.toFixed(1)
+          } catch (_e) {
+            return '--'
+          }
+        }
+        case 'spo2': {
+          const val = readSpo2Value()
+          return val > 0 ? `${val}%` : '--'
+        }
+        case 'pai': {
+          if (!paiSensor) return '--'
+          try {
+            const total = paiSensor.getTotal()
+            return typeof total === 'number' && total >= 0 ? String(total) : '--'
+          } catch (_e) {
+            return '--'
+          }
+        }
+        case 'hr': {
+          const hr = readCurrentHeartRate()
+          return hr > 0 ? String(hr) : '--'
+        }
+        default:
+          return '--'
       }
-      layoutSpriteSeq(battPctSprites, items, 340, 100)
+    }
+
+    const updateRing = () => {
+      const rKey = cfg.ring.key
+      const isBatt = rKey === 'batt'
+
+      // 1. Update 12-segment outer ring (native IMG_LEVEL for BIO_CHARGE; JS ratio for all other metrics)
+      if (rKey === 'bio' && bioRingLevelWidget) {
+        battRingWidget.setProperty(PROP.VISIBLE, false)
+        bioRingLevelWidget.setProperty(PROP.VISIBLE, true)
+      } else {
+        if (bioRingLevelWidget) bioRingLevelWidget.setProperty(PROP.VISIBLE, false)
+        battRingWidget.setProperty(PROP.VISIBLE, true)
+
+        let ratio = 0
+        try {
+          switch (rKey) {
+            case 'batt':
+              ratio = (batterySensor.getCurrent() || 0) / 100
+              break
+            case 'steps': {
+              const cur = stepSensor.getCurrent() || 0
+              const tgt = (typeof stepSensor.getTarget === 'function' ? stepSensor.getTarget() : 0) || 8000
+              ratio = cur / Math.max(1, tgt)
+              break
+            }
+            case 'cal': {
+              const cur = calorieSensor.getCurrent() || 0
+              const tgt = (typeof calorieSensor.getTarget === 'function' ? calorieSensor.getTarget() : 0) || 500
+              ratio = cur / Math.max(1, tgt)
+              break
+            }
+            case 'pai': {
+              const total = paiSensor ? (paiSensor.getTotal() || 0) : 0
+              ratio = total / 100
+              break
+            }
+            case 'dist': {
+              const meters = distanceSensor ? (distanceSensor.getCurrent() || 0) : 0
+              ratio = meters / 5000
+              break
+            }
+            case 'spo2':
+              ratio = readSpo2Value() / 100
+              break
+            case 'hr': {
+              const hr = readCurrentHeartRate()
+              ratio = hr > 0 ? (hr - 40) / 140 : 0
+              break
+            }
+            default:
+              ratio = 0
+          }
+        } catch (_e) {
+          ratio = 0
+        }
+        const clamped = Math.max(0, Math.min(1, ratio))
+        const ringSegs = Math.max(0, Math.min(12, Math.round(clamped * 12)))
+        battRingWidget.setProperty(PROP.SRC, `batt_ring/${ringSegs}.png`)
+      }
+
+      // 2. Micro-label inside dark core (hidden for BATT so 82% stays dead-centered at cy=112)
+      if (isBatt) {
+        ringLabelWidget.setProperty(PROP.VISIBLE, false)
+      } else {
+        ringLabelWidget.setProperty(PROP.SRC, `ring_labels/${rKey}.png`)
+        ringLabelWidget.setProperty(PROP.VISIBLE, true)
+      }
+
+      // 3. Center value inside dark core
+      const activeSys = ringSysTextWidgets[rKey] || null
+      Object.keys(ringSysTextWidgets).forEach((k) => {
+        const w = ringSysTextWidgets[k]
+        if (w && k !== rKey) w.setProperty(PROP.VISIBLE, false)
+      })
+
+      if (activeSys) {
+        battPctSprites.forEach((w) => w.setProperty(PROP.VISIBLE, false))
+        activeSys.setProperty(PROP.VISIBLE, true)
+      } else {
+        const valStr = formatRingValue(rKey)
+        const folder = isBatt ? 'data/batt' : 'data/batt_sm'
+        const metricSet = isBatt ? GLYPH_METRICS.batt : GLYPH_METRICS.batt_sm
+        const cyPos = isBatt ? 112 : 116
+        const items = []
+        for (let i = 0; i < valStr.length && i < 5; i++) {
+          const key = charToSpriteKey(valStr[i])
+          const m = metricSet[key]
+          if (m) items.push({ src: `${folder}/${key}.png`, w: m.w, h: m.h, gap: 1 })
+        }
+        const refH = (metricSet['0'] && metricSet['0'].h) || (isBatt ? 20 : 16)
+        layoutSpriteSeq(battPctSprites, items, 340, Math.round(cyPos - refH / 2))
+      }
+    }
+
+    const updateBottomPill = () => {
+      const pKey = cfg.pill.key
+      pillIconWidget.setProperty(PROP.SRC, `pill_icons/${pKey}.png`)
+      pillUnitWidget.setProperty(PROP.SRC, `pill_units/${pKey}.png`)
+
+      // Sync touch shortcut overlay with active pill metric
+      const activeClick = pillClickWidgets[pKey] || null
+      Object.keys(seenClickDt).forEach((dtName) => {
+        const cw = seenClickDt[dtName]
+        if (cw) cw.setProperty(PROP.VISIBLE, cw === activeClick)
+      })
+
+      const activeSys = pillSysTextWidgets[pKey] || null
+      Object.keys(pillSysTextWidgets).forEach((k) => {
+        const w = pillSysTextWidgets[k]
+        if (w && k !== pKey) w.setProperty(PROP.VISIBLE, false)
+      })
+
+      if (activeSys) {
+        pillValSprites.forEach((w) => w.setProperty(PROP.VISIBLE, false))
+        activeSys.setProperty(PROP.VISIBLE, true)
+      } else {
+        let valStr = formatSlotValue(pKey)
+        // Unit sprite already displays '%' for spo2 and batt
+        if ((pKey === 'spo2' || pKey === 'batt') && valStr.endsWith('%')) {
+          valStr = valStr.slice(0, -1)
+        }
+        const useSmall = valStr.length >= 4
+        const folder = useSmall ? 'data/lcd_sm' : 'data/hr'
+        const metricSet = useSmall ? GLYPH_METRICS.lcd_sm : GLYPH_METRICS.hr
+        const refH = (metricSet['0'] && metricSet['0'].h) || (useSmall ? 20 : hrH)
+        const items = []
+        for (let i = 0; i < valStr.length && i < 5; i++) {
+          const key = charToSpriteKey(valStr[i])
+          const m = metricSet[key]
+          if (m) items.push({ src: `${folder}/${key}.png`, w: m.w, h: m.h, gap: 1 })
+        }
+        layoutSpriteSeq(pillValSprites, items, 230, Math.round(411 - refH / 2))
+      }
+    }
+
+    const onHeartCurrentChange = () => {
+      if (cfg.ring.key === 'hr') {
+        updateRing()
+      }
+    }
+
+    const onRestingHrChange = () => {
+      updateDataSlots()
+      updateBottomPill()
+    }
+
+    const onBaroChange = () => {
+      updateDataSlots()
+      updateBottomPill()
     }
 
     const onMetricsUpdate = () => {
+      updateRing()
       updateProgressBar()
       updateDataSlots()
+      updateBottomPill()
     }
 
     const onBatteryChange = () => {
-      updateBattery()
+      updateRing()
       updateProgressBar()
       updateDataSlots()
+      updateBottomPill()
     }
 
     const refreshAll = () => {
       cfg = readConfig()
       updateTime()
       updateDate()
-      updateBattery()
+      updateRing()
       updateProgressBar()
       updateDataSlots()
+      updateBottomPill()
     }
 
     refreshAll()
@@ -707,7 +1109,10 @@ WatchFace({
     timeSensor.onPerMinute(updateTime)
     timeSensor.onPerDay(updateDate)
     batterySensor.onChange(onBatteryChange)
-    heartSensor.onRestingChange(updateDataSlots)
+    if (typeof heartSensor.onCurrentChange === 'function') {
+      heartSensor.onCurrentChange(onHeartCurrentChange)
+    }
+    heartSensor.onRestingChange(onRestingHrChange)
     stepSensor.onChange(onMetricsUpdate)
     calorieSensor.onChange(onMetricsUpdate)
     if (distanceSensor && typeof distanceSensor.onChange === 'function') {
@@ -720,7 +1125,7 @@ WatchFace({
       spo2Sensor.onChange(onMetricsUpdate)
     }
     if (baroSensor && typeof baroSensor.onChange === 'function') {
-      baroSensor.onChange(updateDataSlots)
+      baroSensor.onChange(onBaroChange)
     }
 
     ui.createWidget(W.WIDGET_DELEGATE, {
@@ -732,7 +1137,10 @@ WatchFace({
         timeSensor.offPerMinute(updateTime)
         timeSensor.offPerDay(updateDate)
         batterySensor.offChange(onBatteryChange)
-        heartSensor.offRestingChange(updateDataSlots)
+        if (typeof heartSensor.offCurrentChange === 'function') {
+          heartSensor.offCurrentChange(onHeartCurrentChange)
+        }
+        heartSensor.offRestingChange(onRestingHrChange)
         stepSensor.offChange(onMetricsUpdate)
         calorieSensor.offChange(onMetricsUpdate)
         if (distanceSensor && typeof distanceSensor.offChange === 'function') {
@@ -745,7 +1153,7 @@ WatchFace({
           spo2Sensor.offChange(onMetricsUpdate)
         }
         if (baroSensor && typeof baroSensor.offChange === 'function') {
-          baroSensor.offChange(updateDataSlots)
+          baroSensor.offChange(onBaroChange)
         }
       } catch (_e) {}
     })

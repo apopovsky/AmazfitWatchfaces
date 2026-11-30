@@ -5,12 +5,12 @@
     "appName": "TR3X World Timer",
     "appType": "watchface",
     "version": {
-      "code": 4,
-      "name": "1.2.1"
+      "code": 8,
+      "name": "1.5.0"
     },
     "icon": "icon.png",
     "vender": "apopo",
-    "description": "TR3X World Timer retro Casio LCD watchface for Amazfit T-Rex 3 Pro 48mm with 4 customizable biometric data slots and clean white 7-segment AOD."
+    "description": "TR3X World Timer retro Casio LCD watchface for Amazfit T-Rex 3 Pro 48mm with 7 customizable widgets (4 biometric slots, progress bar, circular ring gauge, and bottom metric pill) plus clean white 7-segment AOD."
   },
   "permissions": [
     "data:user.hd.pai",
