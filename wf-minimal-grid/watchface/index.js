@@ -414,15 +414,17 @@ WatchFace({
       })
     }
 
-    const sparklineWidget = ui.createWidget(W.GRADKIENT_POLYLINE, {
-      x: SPARK_BOX.x,
-      y: SPARK_BOX.y,
-      w: SPARK_BOX.w,
-      h: SPARK_BOX.h,
-      line_color: HEART_COLOR,
-      line_width: 3,
-      show_level: showNormal,
-    })
+    const sparklineWidget = W.GRADKIENT_POLYLINE
+      ? ui.createWidget(W.GRADKIENT_POLYLINE, {
+          x: SPARK_BOX.x,
+          y: SPARK_BOX.y,
+          w: SPARK_BOX.w,
+          h: SPARK_BOX.h,
+          line_color: HEART_COLOR,
+          line_width: 3,
+          show_level: showNormal,
+        })
+      : null
 
     const sparkDotWidget = ui.createWidget(W.CIRCLE, {
       center_x: -20,
@@ -542,6 +544,7 @@ WatchFace({
       try {
         const today = heartSensor.getToday()
         const curMin = timeSensor.getHours() * 60 + timeSensor.getMinutes()
+        if (!sparklineWidget) return
         const pts = buildSparklinePoints(today, curMin)
         sparklineWidget.clear()
         if (pts.length >= 2) {

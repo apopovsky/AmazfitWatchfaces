@@ -1,23 +1,23 @@
 # Amazfit Watchfaces – TR3X series
 
-Custom Zepp OS watchfaces for the **Amazfit T-Rex 3 Pro (48mm)**, written in JavaScript (`@zos/ui`, `@zos/sensor`) with assets generated in Python/Pillow.
+Custom Zepp OS watchfaces for **480×480 round Amazfit smartwatches** (Zepp OS 3.6+: T-Rex 3 Pro 48mm, T-Rex Ultra 2, T-Rex 3, Balance / 2 / 2 XT / 3 / 3 Ti / Ultra, Cheetah Pro / Kelvin Kiptum / 2 Ultra, Active Max), written in JavaScript (`@zos/ui`, `@zos/sensor`) with assets generated in Python/Pillow.
 
 | Watchface | Folder | Version |
 |---|---|---|
-| [TR3X Tactical](#tr3x-tactical) | [`wf-tactical-amber`](wf-tactical-amber) | 1.0.0 |
-| [TR3X Minimal](#tr3x-minimal) | [`wf-minimal-grid`](wf-minimal-grid) | 1.0.0 |
-| [TR3X Lavender](#tr3x-lavender) | [`wf-dual-lavender`](wf-dual-lavender) | 1.0.0 |
+| [TR3X Tactical](#tr3x-tactical) | [`wf-tactical-amber`](wf-tactical-amber) | 1.0.1 |
+| [TR3X Minimal](#tr3x-minimal) | [`wf-minimal-grid`](wf-minimal-grid) | 1.0.1 |
+| [TR3X Lavender](#tr3x-lavender) | [`wf-dual-lavender`](wf-dual-lavender) | 2.0.1 |
 | [TR3X World Timer](#tr3x-world-timer) | [`wf-world-timer`](wf-world-timer) | 1.5.1 |
-| [TR3X Illuminator](#tr3x-illuminator) | [`wf-illuminator`](wf-illuminator) | 1.0.1 |
+| [TR3X Illuminator](#tr3x-illuminator) | [`wf-illuminator`](wf-illuminator) | 1.0.2 |
 
 ## How to install (QR)
 
 1. In the **Zepp app**, enable Developer Mode: *Profile → Settings → About* and tap the Zepp logo 7 times.
-2. Go to *Profile → your T-Rex 3 Pro → Developer Mode → Scan*.
+2. Go to *Profile → your Amazfit watch → Developer Mode → Scan*.
 3. Scan the QR of the watchface you want.
 
 > [!NOTE]
-> These are Zepp **preview QR codes**, and they expire about 7 days after they're generated. TR3X Tactical's QR is valid until **2026-11-20**. The other two were generated on 2026-11-12 and are valid until about **2026-11-19**. If a QR has expired, open an issue or build the face yourself (see [Build from source](#build-from-source)). TR3X Tactical has also been submitted to the Zepp store.
+> These are Zepp **multi-device preview QR codes**, and they expire about 7 days after they're generated. All QRs below were refreshed on **2026-12-01** and are valid until **2026-12-08** across all 13 supported `480×480` round models. If a QR has expired, open an issue or build the face yourself (see [Build from source](#build-from-source)). TR3X Tactical has also been submitted to the Zepp store.
 
 ---
 

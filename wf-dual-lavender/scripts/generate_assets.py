@@ -1,12 +1,14 @@
 import json
 import math
 import os
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT_DIR = os.path.dirname(BASE_DIR)
 ASSETS_DIR = os.path.join(BASE_DIR, "assets", "rocky")
 WATCHFACE_DIR = os.path.join(BASE_DIR, "watchface")
-ARTIFACT_DIR = os.environ.get("PREVIEW_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "preview"))
+DOCS_DIR = os.path.join(ROOT_DIR, "docs")
+ARTIFACT_DIR = os.environ.get("PREVIEW_DIR", os.path.join(BASE_DIR, "preview"))
 os.makedirs(ARTIFACT_DIR, exist_ok=True)
 
 COLORS = [
@@ -18,6 +20,42 @@ COLORS = [
     ("orange",   "Orange",   (255, 126, 24),  (185, 90, 18),   0xFF7E18, 0xB95A12),
     ("amber",    "Amber",    (245, 162, 24),  (175, 115, 18),  0xF5A218, 0xAF7312),
     ("red",      "Red",      (255, 77, 90),   (185, 55, 65),   0xFF4D5A, 0xB93741),
+]
+
+STYLE_STATES = [
+    ("solid",                "Solid",   True,  True),
+    ("outline",              "Outline", False, False),
+    ("on_solid_off_outline", "Sol/Out", True,  False),
+    ("on_outline_off_solid", "Out/Sol", False, True),
+]
+
+CLOCK_COMBOS = []
+for c_key, c_label, _rgb, _aod_rgb, hex_norm, hex_aod in COLORS:
+    for s_key, s_name, norm_solid, aod_solid in STYLE_STATES:
+        CLOCK_COMBOS.append({
+            "comboKey": f"{c_key}_{s_key}",
+            "colorKey": c_key,
+            "colorName": c_label,
+            "normalHex": hex_norm,
+            "aodHex": hex_aod,
+            "styleKey": s_key,
+            "styleName": s_name,
+            "normalSolid": norm_solid,
+            "aodSolid": aod_solid,
+            "title": f"{c_label}: {s_name}",
+        })
+
+DATA_FIELDS = [
+    ("hrv",   "HRV",  "66"),
+    ("rhr",   "RHR",  "44"),
+    ("bio",   "BIO",  "55"),
+    ("pai",   "PAI",  "84"),
+    ("steps", "STP",  "8420"),
+    ("cal",   "CAL",  "420"),
+    ("dist",  "KM",   "5.2"),
+    ("spo2",  "SPO2", "98%"),
+    ("alti",  "ALT",  "120"),
+    ("batt",  "BAT",  "64%"),
 ]
 
 HEART_RGB = (255, 67, 90)
@@ -42,8 +80,8 @@ def load_bahn(size, weight=700, width=100):
     return font
 
 
-def render_lavender_glyph(ch, color_rgba, target_h=112):
-    """Render bold geometric sans digits with normal 2-dot vertical colon (:) matching Dual Pill Lavender."""
+def render_lavender_glyph(ch, color_rgba, target_h=112, outline=False):
+    """Render bold geometric sans digits (solid or uniform inner outline) with 2-dot colon (:)."""
     scale = 4
     H = target_h * scale
     if ch == ":":
@@ -52,7 +90,6 @@ def render_lavender_glyph(ch, color_rgba, target_h=112):
         d = ImageDraw.Draw(im)
         dot_d = 20 * scale
         x0 = (W - dot_d) // 2
-        # Two normal circular colon dots
         for frac in (0.21, 0.61):
             y0 = int(H * frac)
             d.ellipse([x0, y0, x0 + dot_d, y0 + dot_d], fill=color_rgba)
@@ -75,7 +112,26 @@ def render_lavender_glyph(ch, color_rgba, target_h=112):
     cropped = im.crop((bb[0], top, bb[2], bottom))
     raw_ratio = cropped.width / max(1, rb[2] - rb[0])
     target_w = 54 if ch == "1" else max(74, round(86 * raw_ratio))
-    return cropped.resize((target_w, target_h), Image.Resampling.LANCZOS)
+
+    if not outline:
+        return cropped.resize((target_w, target_h), Image.Resampling.LANCZOS)
+
+    w_hi, h_hi = target_w * scale, target_h * scale
+    im_hi = cropped.resize((w_hi, h_hi), Image.Resampling.LANCZOS)
+    alpha = im_hi.getchannel("A")
+
+    # Pad alpha before MinFilter so outer borders of the digit box are never clipped
+    pad = 24
+    padded = Image.new("L", (w_hi + 2 * pad, h_hi + 2 * pad), 0)
+    padded.paste(alpha, (pad, pad))
+    stroke_hi = 15
+    eroded_padded = padded.filter(ImageFilter.MinFilter(size=2 * stroke_hi + 1))
+    eroded = eroded_padded.crop((pad, pad, pad + w_hi, pad + h_hi))
+    outline_alpha = ImageChops.subtract(alpha, eroded)
+
+    out_hi = Image.new("RGBA", (w_hi, h_hi), (*color_rgba[:3], 255))
+    out_hi.putalpha(outline_alpha)
+    return out_hi.resize((target_w, target_h), Image.Resampling.LANCZOS)
 
 
 def generate_clock_sets():
@@ -87,18 +143,22 @@ def generate_clock_sets():
         aod_rgba = (*aod_rgb, 255)
 
         dir_norm = os.path.join(ASSETS_DIR, "clock", key)
+        dir_norm_out = os.path.join(ASSETS_DIR, "clock_outline", key)
         dir_aod = os.path.join(ASSETS_DIR, "clock_aod", key)
-        ensure_dir(dir_norm)
-        ensure_dir(dir_aod)
+        dir_aod_out = os.path.join(ASSETS_DIR, "clock_aod_outline", key)
+        for dpath in (dir_norm, dir_norm_out, dir_aod, dir_aod_out):
+            ensure_dir(dpath)
 
         for ch, name in glyphs:
-            im_n = render_lavender_glyph(ch, rgba, 112)
+            im_n = render_lavender_glyph(ch, rgba, 112, outline=False)
             im_n.save(os.path.join(dir_norm, f"{name}.png"))
+            render_lavender_glyph(ch, rgba, 112, outline=True).save(os.path.join(dir_norm_out, f"{name}.png"))
             if key == "white":
                 metrics["normal"][ch] = {"w": im_n.width, "h": im_n.height}
 
-            im_aod = render_lavender_glyph(ch, aod_rgba, 108)
+            im_aod = render_lavender_glyph(ch, aod_rgba, 108, outline=False)
             im_aod.save(os.path.join(dir_aod, f"{name}.png"))
+            render_lavender_glyph(ch, aod_rgba, 108, outline=True).save(os.path.join(dir_aod_out, f"{name}.png"))
             if key == "white":
                 metrics["aod"][ch] = {"w": im_aod.width, "h": im_aod.height}
 
@@ -266,7 +326,7 @@ def generate_icons():
 
 
 def generate_backgrounds():
-    """Generate background with top battery capsule + left biometric pill (primary), and separate right pill sprites (secondary)."""
+    """Generate background with ONLY top battery capsule (secondary color), and separate pill sprites (left & right colors)."""
     s = 4
     pills_dir = os.path.join(ASSETS_DIR, "pills")
     ensure_dir(pills_dir)
@@ -275,7 +335,7 @@ def generate_backgrounds():
         im = Image.new("RGBA", (480 * s, 480 * s), (0, 0, 0, 255))
         d = ImageDraw.Draw(im)
 
-        # Top battery capsule outline in primary accent color (x=164..316, y=38..80, radius=21)
+        # Top battery capsule outline in secondary accent color (x=164..316, y=38..80, radius=21)
         d.rounded_rectangle(
             [164 * s, 38 * s, 316 * s, 80 * s],
             radius=21 * s,
@@ -283,27 +343,10 @@ def generate_backgrounds():
             outline=(*rgb, 255),
             width=int(2.2 * s),
         )
-
-        # Left rounded biometric pill (HRV | RHR) in primary accent color at x=70..234, y=296..362
-        pill_border = (int(rgb[0] * 0.78), int(rgb[1] * 0.78), int(rgb[2] * 0.78), 255)
-        bx0, bx1, mid_x = 70, 234, 152
-        d.rounded_rectangle(
-            [bx0 * s, 296 * s, bx1 * s, 362 * s],
-            radius=16 * s,
-            fill=(18, 18, 18, 255),
-            outline=pill_border,
-            width=int(2.0 * s),
-        )
-        d.line(
-            [(mid_x * s, 308 * s), (mid_x * s, 350 * s)],
-            fill=pill_border,
-            width=int(1.6 * s),
-        )
-
         im.resize((480, 480), Image.Resampling.LANCZOS).save(os.path.join(ASSETS_DIR, f"bg_{key}.png"))
 
-        # Right rounded biometric pill sprite (BIO | PAI) at x=244..412, y=294..364 (168x70)
-        # Drawn with secondary (minutes) color so the right capsule matches the minutes color!
+        # Biometric pill sprite (168x70) used independently for left pill (x=68, y=294) & right pill (x=244, y=294)
+        pill_border = (int(rgb[0] * 0.78), int(rgb[1] * 0.78), int(rgb[2] * 0.78), 255)
         pw, ph = 168, 70
         pim = Image.new("RGBA", (pw * s, ph * s), (0, 0, 0, 0))
         pd = ImageDraw.Draw(pim)
@@ -328,66 +371,165 @@ def generate_backgrounds():
 def generate_editor_assets():
     edir = os.path.join(ASSETS_DIR, "editor")
     ensure_dir(edir)
+    for old_f in os.listdir(edir):
+        if old_f.endswith(".png"):
+            os.remove(os.path.join(edir, old_f))
 
-    mask = Image.new("RGBA", (480, 480), (0, 0, 0, 185))
+    # 1. Neutral-Gray Full-Watchface Edit Mask (480x480) — never hardcodes purple
+    mask = Image.new("RGBA", (480, 480), (0, 0, 0, 255))
+    dm = ImageDraw.Draw(mask)
+
+    dm.arc([12, 12, 468, 468], start=132, end=228, fill=(32, 32, 32, 255), width=7)
+    dm.arc([12, 12, 468, 468], start=132, end=218, fill=(96, 96, 96, 255), width=7)
+    dm.arc([12, 12, 468, 468], start=-48, end=48, fill=(32, 32, 32, 255), width=7)
+    dm.arc([12, 12, 468, 468], start=-38, end=48, fill=(96, 96, 96, 255), width=7)
+
+    colon_im = Image.open(os.path.join(ASSETS_DIR, "clock", "white", "colon.png")).convert("RGBA")
+    mask.alpha_composite(colon_im, (228, 170))
+
+    for px in (68, 244):
+        dm.rounded_rectangle([px + 2, 296, px + 166, 362], radius=16, fill=(16, 16, 16, 255), outline=(92, 92, 92, 255), width=2)
+        dm.line([(px + 84, 308), (px + 84, 350)], fill=(92, 92, 92, 255), width=1)
+
+    heart_im = Image.open(os.path.join(ASSETS_DIR, "icons", "heart.png")).convert("RGBA")
+    r, g, b, a = heart_im.split()
+    heart_dim = Image.merge("RGBA", (r, g, b, a.point(lambda p: int(p * 0.72))))
+    mask.alpha_composite(heart_dim, (194, 380))
+    font_hr = ImageFont.truetype(FONT_SEGOE_BOLD, 30)
+    dm.text((238, 376), "47", font=font_hr, fill=(180, 180, 180, 255))
+
+    spark_pts = [
+        (160, 430), (171, 424), (182, 429), (193, 420), (204, 427),
+        (215, 424), (226, 431), (237, 429), (248, 422), (259, 430),
+        (270, 426), (281, 421), (292, 427), (303, 430), (316, 428),
+    ]
+    dm.line(spark_pts, fill=(185, 50, 68, 255), width=3)
+    lx, ly = spark_pts[-1]
+    dm.ellipse([lx - 3, ly - 3, lx + 3, ly + 3], fill=(185, 50, 68, 255))
     mask.save(os.path.join(edir, "mask.png"))
 
-    box_w, box_h = 156, 136
-    for fname, border_col, bw in [("select.png", (255, 255, 255, 255), 3), ("unselect.png", (110, 110, 110, 200), 2)]:
-        im = Image.new("RGBA", (box_w, box_h), (0, 0, 0, 0))
-        d = ImageDraw.Draw(im)
-        d.rounded_rectangle([2, 2, box_w - 3, box_h - 3], radius=16, outline=border_col, width=bw)
-        im.save(os.path.join(edir, fname))
+    # 2. Custom-sized select / unselect frames for the 3 zone dimensions
+    frame_specs = [
+        (244, 112, 24),
+        (184, 122, 16),
+        (82, 70, 14),
+    ]
+    for fw, fh, rad in frame_specs:
+        for prefix, border_col, bw in [
+            ("select", (255, 255, 255, 255), 3),
+            ("unselect", (110, 110, 110, 190), 2),
+        ]:
+            im = Image.new("RGBA", (fw, fh), (0, 0, 0, 0))
+            d = ImageDraw.Draw(im)
+            d.rounded_rectangle([1, 1, fw - 2, fh - 2], radius=rad, outline=border_col, width=bw)
+            im.save(os.path.join(edir, f"{prefix}_{fw}x{fh}.png"))
 
-    tips = Image.new("RGBA", (120, 26), (0, 0, 0, 0))
+    # 3. High-Contrast Light Tooltip Pill (164x28) — firmware draws tip text in black (#000000)
+    tips = Image.new("RGBA", (164, 28), (0, 0, 0, 0))
     dt = ImageDraw.Draw(tips)
-    dt.rounded_rectangle([1, 1, 118, 24], radius=10, fill=(28, 28, 28, 240), outline=(96, 96, 96, 255), width=1)
+    dt.rounded_rectangle([1, 1, 162, 26], radius=11, fill=(238, 238, 238, 248), outline=(80, 80, 80, 255), width=1)
     tips.save(os.path.join(edir, "tips.png"))
 
-    font_zone = ImageFont.truetype(FONT_SEGOE_BOLD, 13)
-    font_lbl = ImageFont.truetype(FONT_SEGOE_BOLD, 16)
-    font_clock_mini = load_bahn(32, weight=700, width=100)
+    # 4. Synchronized Secondary Color Preview (244x112): Battery Capsule + Weather/Date + Side Arcs
+    font_bat = ImageFont.truetype(FONT_SEGOE_BOLD, 24)
+    font_sec_sub = ImageFont.truetype(FONT_SEGOE_BOLD, 21)
+    bat_icon = Image.open(os.path.join(ASSETS_DIR, "icons", "battery", "white", "2.png")).convert("RGBA")
+    w_cloud = Image.open(os.path.join(ASSETS_DIR, "icons", "weather", "0.png")).convert("RGBA").resize((26, 24), Image.Resampling.LANCZOS)
 
-    for key, label, rgb, _, _, _ in COLORS:
-        # 1. Primary card: "TEMA + CAP. IZQ" + miniature side arcs & left pill box + color name
-        im_p = Image.new("RGBA", (box_w, box_h), (0, 0, 0, 0))
-        dp = ImageDraw.Draw(im_p)
-        dp.rounded_rectangle([6, 6, box_w - 7, box_h - 7], radius=14, fill=(18, 18, 18, 245))
-        dp.rounded_rectangle([12, 11, box_w - 13, 33], radius=7, fill=(38, 38, 38, 255))
-        zb = dp.textbbox((0, 0), "TEMA + CAP. IZQ", font=font_zone)
-        dp.text(((box_w - (zb[2] - zb[0])) // 2, 13 - zb[1]), "TEMA + CAP. IZQ", font=font_zone, fill=(255, 255, 255, 255))
+    for key, _label, rgb, _, _, _ in COLORS:
+        im_sec = Image.new("RGBA", (244, 112), (0, 0, 0, 0))
+        dsec = ImageDraw.Draw(im_sec)
 
-        # Mini left & right arcs + left rounded pill box in chosen color
-        dp.arc([20, 38, box_w - 20, 98], start=138, end=222, fill=(*rgb, 255), width=4)
-        dp.arc([20, 38, box_w - 20, 98], start=-42, end=42, fill=(*rgb, 255), width=4)
-        dp.rounded_rectangle([34, 52, 76, 84], radius=8, fill=(18, 18, 18, 255), outline=(*rgb, 255), width=2)
-        dp.rounded_rectangle([80, 52, box_w - 34, 84], radius=8, fill=(18, 18, 18, 255), outline=(80, 80, 80, 255), width=1)
+        # Left & right curved side-arc indicators inside 244x112
+        dsec.arc([6, 14, 34, 96], start=135, end=225, fill=(*rgb, 255), width=5)
+        dsec.arc([210, 14, 238, 96], start=-45, end=45, fill=(*rgb, 255), width=5)
 
-        cb = dp.textbbox((0, 0), label.upper(), font=font_lbl)
-        dp.text(((box_w - (cb[2] - cb[0])) // 2, 103 - cb[1]), label.upper(), font=font_lbl, fill=(*rgb, 255))
-        im_p.save(os.path.join(edir, f"primary_{key}.png"))
+        # Top battery capsule centered (x=46..198, y=4..46)
+        dsec.rounded_rectangle([46, 4, 198, 46], radius=21, fill=(14, 14, 14, 245), outline=(*rgb, 255), width=2)
+        im_sec.alpha_composite(bat_icon, (64, 14))
+        dsec.text((116, 8), "64%", font=font_bat, fill=(255, 255, 255, 255))
 
-        # 2. Secondary card: "MIN + CAP. DER" + miniature "10:09" (2 dots) & right pill in chosen color
-        im_s = Image.new("RGBA", (box_w, box_h), (0, 0, 0, 0))
-        ds = ImageDraw.Draw(im_s)
-        ds.rounded_rectangle([6, 6, box_w - 7, box_h - 7], radius=14, fill=(18, 18, 18, 245))
-        ds.rounded_rectangle([12, 11, box_w - 13, 33], radius=7, fill=(38, 38, 38, 255))
-        zb2 = ds.textbbox((0, 0), "MIN + CAP. DER", font=font_zone)
-        ds.text(((box_w - (zb2[2] - zb2[0])) // 2, 13 - zb2[1]), "MIN + CAP. DER", font=font_zone, fill=(255, 255, 255, 255))
+        # Bottom row: 8° | DOM 08 NOV centered in x=26..218
+        b_deg = dsec.textbbox((0, 0), "8°", font=font_sec_sub)
+        b_dom = dsec.textbbox((0, 0), "DOM", font=font_sec_sub)
+        b_08 = dsec.textbbox((0, 0), "08", font=font_sec_sub)
+        b_nov = dsec.textbbox((0, 0), "NOV", font=font_sec_sub)
+        w_deg = b_deg[2] - b_deg[0]
+        w_dom = b_dom[2] - b_dom[0]
+        w_08 = b_08[2] - b_08[0]
+        w_nov = b_nov[2] - b_nov[0]
+        row_w = 26 + 4 + w_deg + 8 + 2 + 8 + w_dom + 6 + w_08 + 6 + w_nov
+        rx = (244 - row_w) // 2
+        row_y = 69
 
-        b10 = ds.textbbox((0, 0), "10:", font=font_clock_mini)
-        b09 = ds.textbbox((0, 0), "09", font=font_clock_mini)
-        w10 = b10[2] - b10[0]
-        w09 = b09[2] - b09[0]
-        tot_w = w10 + 4 + w09
-        sx = (box_w - tot_w) // 2
-        ds.text((sx - b10[0], 39 - b10[1]), "10:", font=font_clock_mini, fill=(255, 255, 255, 255))
-        ds.text((sx + w10 + 4 - b09[0], 39 - b09[1]), "09", font=font_clock_mini, fill=(*rgb, 255))
-        ds.rounded_rectangle([34, 74, 76, 94], radius=6, fill=(18, 18, 18, 255), outline=(80, 80, 80, 255), width=1)
-        ds.rounded_rectangle([80, 74, box_w - 34, 94], radius=6, fill=(18, 18, 18, 255), outline=(*rgb, 255), width=2)
+        im_sec.alpha_composite(w_cloud, (rx, row_y + 1))
+        rx += 30
+        dsec.text((rx - b_deg[0], row_y - b_deg[1]), "8°", font=font_sec_sub, fill=(255, 255, 255, 255))
+        rx += w_deg + 8
+        dsec.line([(rx, row_y + 1), (rx, row_y + 21)], fill=(125, 125, 125, 255), width=2)
+        rx += 10
+        dsec.text((rx - b_dom[0], row_y - b_dom[1]), "DOM", font=font_sec_sub, fill=(*rgb, 255))
+        rx += w_dom + 6
+        dsec.text((rx - b_08[0], row_y - b_08[1]), "08", font=font_sec_sub, fill=(255, 255, 255, 255))
+        rx += w_08 + 6
+        dsec.text((rx - b_nov[0], row_y - b_nov[1]), "NOV", font=font_sec_sub, fill=(*rgb, 255))
 
-        ds.text(((box_w - (cb[2] - cb[0])) // 2, 103 - cb[1]), label.upper(), font=font_lbl, fill=(*rgb, 255))
-        im_s.save(os.path.join(edir, f"secondary_{key}.png"))
+        im_sec.save(os.path.join(edir, f"sec_{key}.png"))
+
+    # 5. Unified Clock Previews (184x122): 8 Colors x 4 States = 32 sprites per side
+    font_tag = ImageFont.truetype(FONT_SEGOE_BOLD, 13)
+    for side_prefix, d_left, d_right, scale_f in [
+        ("left", "1", "0", 0.82),
+        ("right", "0", "9", 0.80),
+    ]:
+        for c_key, _label, rgb, _, _, _ in COLORS:
+            for s_key, _sname, norm_solid, aod_solid in STYLE_STATES:
+                im_clk = Image.new("RGBA", (184, 122), (0, 0, 0, 0))
+                dc = ImageDraw.Draw(im_clk)
+
+                f1 = "clock" if norm_solid else "clock_outline"
+                f2 = "clock" if aod_solid else "clock_outline"
+                g1 = Image.open(os.path.join(ASSETS_DIR, f1, c_key, f"{d_left}.png")).convert("RGBA")
+                g2 = Image.open(os.path.join(ASSETS_DIR, f2, c_key, f"{d_right}.png")).convert("RGBA")
+
+                g1s = g1.resize((round(g1.width * scale_f), round(g1.height * scale_f)), Image.Resampling.LANCZOS)
+                g2s = g2.resize((round(g2.width * scale_f), round(g2.height * scale_f)), Image.Resampling.LANCZOS)
+                gap_d = 7
+                tot_w = g1s.width + gap_d + g2s.width
+                x1 = (184 - tot_w) // 2
+                x2 = x1 + g1s.width + gap_d
+                im_clk.alpha_composite(g1s, (x1, 6))
+                im_clk.alpha_composite(g2s, (x2, 6))
+
+                if norm_solid == aod_solid:
+                    if norm_solid:
+                        dc.rounded_rectangle([28, 105, 156, 113], radius=4, fill=(*rgb, 255))
+                    else:
+                        dc.rounded_rectangle([28, 105, 156, 113], radius=4, outline=(*rgb, 255), width=2)
+                else:
+                    b_on = dc.textbbox((0, 0), "ON", font=font_tag)
+                    b_aod = dc.textbbox((0, 0), "AOD", font=font_tag)
+                    cx1 = x1 + g1s.width // 2
+                    cx2 = x2 + g2s.width // 2
+                    dc.text((cx1 - (b_on[2] - b_on[0]) // 2 - b_on[0], 101 - b_on[1]), "ON", font=font_tag, fill=(*rgb, 255))
+                    dc.text((cx2 - (b_aod[2] - b_aod[0]) // 2 - b_aod[0], 101 - b_aod[1]), "AOD", font=font_tag, fill=(205, 205, 205, 255))
+
+                im_clk.save(os.path.join(edir, f"{side_prefix}_{c_key}_{s_key}.png"))
+
+    # 6. Neutral Data Field Previews (82x70): field_<key>.png
+    font_fld_lbl = ImageFont.truetype(FONT_SEGOE_BOLD, 17)
+    for fkey, flabel, fsample in DATA_FIELDS:
+        im_f = Image.new("RGBA", (82, 70), (0, 0, 0, 0))
+        df = ImageDraw.Draw(im_f)
+        df.rounded_rectangle([4, 4, 77, 65], radius=12, fill=(18, 18, 18, 225))
+        lb = df.textbbox((0, 0), flabel, font=font_fld_lbl)
+        df.text(((82 - (lb[2] - lb[0])) // 2, 10 - lb[1]), flabel, font=font_fld_lbl, fill=(205, 205, 205, 255))
+
+        val_size = 26 if len(fsample) <= 3 else 21
+        font_fld_val = ImageFont.truetype(FONT_SEGOE_BOLD, val_size)
+        vb = df.textbbox((0, 0), fsample, font=font_fld_val)
+        df.text(((82 - (vb[2] - vb[0])) // 2, 34 - vb[1]), fsample, font=font_fld_val, fill=(255, 255, 255, 255))
+        im_f.save(os.path.join(edir, f"field_{fkey}.png"))
 
 
 def write_glyph_metrics_js(metrics):
@@ -401,84 +543,179 @@ def write_glyph_metrics_js(metrics):
         }
         for key, label, _, _, hex_norm, hex_aod in COLORS
     ]
+    style_states = [
+        {
+            "key": key,
+            "name": name,
+            "normalSolid": norm_solid,
+            "aodSolid": aod_solid,
+        }
+        for key, name, norm_solid, aod_solid in STYLE_STATES
+    ]
+    data_fields = [
+        {
+            "key": key,
+            "label": label,
+            "sample": sample,
+        }
+        for key, label, sample in DATA_FIELDS
+    ]
     js = (
         "// Auto-generated by scripts/generate_assets.py\n"
         f"export const GLYPH_METRICS = {json.dumps(metrics, indent=2)}\n"
         f"export const PALETTE = {json.dumps(palette, indent=2)}\n"
+        f"export const STYLE_STATES = {json.dumps(style_states, indent=2)}\n"
+        f"export const CLOCK_COMBOS = {json.dumps(CLOCK_COMBOS, indent=2)}\n"
+        f"export const DATA_FIELDS = {json.dumps(data_fields, indent=2)}\n"
     )
     with open(os.path.join(WATCHFACE_DIR, "glyphs.js"), "w", encoding="utf-8") as f:
         f.write(js)
 
 
-def render_composite_preview(accent_key, digit_key, metrics, out_path):
-    canvas = Image.open(os.path.join(ASSETS_DIR, f"bg_{accent_key}.png")).convert("RGBA")
-    right_pill = Image.open(os.path.join(ASSETS_DIR, "pills", f"pill_{digit_key}.png")).convert("RGBA")
-    canvas.alpha_composite(right_pill, (244, 294))
-    d = ImageDraw.Draw(canvas)
+def render_composite_preview(
+    left_key,
+    right_key,
+    sec_key,
+    metrics,
+    out_path,
+    left_outline=False,
+    right_outline=False,
+    aod_mode=False,
+    fields=None,
+):
+    if fields is None:
+        fields = [("HRV", "66"), ("RHR", "44"), ("BIO", "55"), ("PAI", "84")]
 
-    c_acc = next(c for c in COLORS if c[0] == accent_key)
-    c_dig = next(c for c in COLORS if c[0] == digit_key)
+    c_left = next(c for c in COLORS if c[0] == left_key)
+    c_right = next(c for c in COLORS if c[0] == right_key)
+    c_sec = next(c for c in COLORS if c[0] == sec_key)
 
-    # Slim left & right arcs
-    d.arc([12, 12, 468, 468], start=132, end=228, fill=(42, 42, 42, 255), width=7)
-    d.arc([12, 12, 468, 468], start=132, end=218, fill=(*c_acc[2], 255), width=7)
-    d.arc([12, 12, 468, 468], start=-48, end=48, fill=(42, 42, 42, 255), width=7)
-    d.arc([12, 12, 468, 468], start=-38, end=48, fill=(*c_acc[2], 255), width=7)
+    if aod_mode:
+        canvas = Image.new("RGBA", (480, 480), (0, 0, 0, 255))
+        d = ImageDraw.Draw(canvas)
+        font_aod_dt = ImageFont.truetype(FONT_SEGOE_BOLD, 27)
+        db = d.textbbox((0, 0), "DOM 08 NOV", font=font_aod_dt)
+        d.text(((480 - (db[2] - db[0])) // 2, 286 - db[1]), "DOM 08 NOV", font=font_aod_dt, fill=(158, 158, 158, 255))
 
-    # Top battery inside capsule
-    bat_icon = Image.open(os.path.join(ASSETS_DIR, "icons", "battery", "white", "2.png"))
-    canvas.alpha_composite(bat_icon, (182, 48))
-    font_bat = ImageFont.truetype(FONT_SEGOE_BOLD, 28)
-    d.text((234, 42), "64%", font=font_bat, fill=(255, 255, 255, 255))
+        mset = metrics["aod"]
+        digits = [
+            ("1", left_key, "clock_aod_outline" if left_outline else "clock_aod"),
+            ("0", left_key, "clock_aod_outline" if left_outline else "clock_aod"),
+            (":", "white", "clock_aod"),
+            ("0", right_key, "clock_aod_outline" if right_outline else "clock_aod"),
+            ("9", right_key, "clock_aod_outline" if right_outline else "clock_aod"),
+        ]
+        gap_d, gap_c = 8, 12
+        total_w = mset["1"]["w"] + gap_d + mset["0"]["w"] + gap_c + mset[":"]["w"] + gap_c + mset["0"]["w"] + gap_d + mset["9"]["w"]
+        cur_x = round((480 - total_w) / 2)
+        for idx, (ch, ckey, folder) in enumerate(digits):
+            fname = "colon.png" if ch == ":" else f"{ch}.png"
+            gim = Image.open(os.path.join(ASSETS_DIR, folder, ckey, fname))
+            canvas.alpha_composite(gim, (cur_x, 156))
+            cur_x += gim.width + (gap_c if idx in (1, 2) else gap_d)
+    else:
+        canvas = Image.open(os.path.join(ASSETS_DIR, f"bg_{sec_key}.png")).convert("RGBA")
+        left_pill = Image.open(os.path.join(ASSETS_DIR, "pills", f"pill_{left_key}.png")).convert("RGBA")
+        right_pill = Image.open(os.path.join(ASSETS_DIR, "pills", f"pill_{right_key}.png")).convert("RGBA")
+        canvas.alpha_composite(left_pill, (68, 294))
+        canvas.alpha_composite(right_pill, (244, 294))
+        d = ImageDraw.Draw(canvas)
 
-    # Weather + Date row (DOM in accent, 08 in white, NOV in accent)
-    w_icon = Image.open(os.path.join(ASSETS_DIR, "icons", "weather", "28.png"))
-    canvas.alpha_composite(w_icon, (96, 110))
-    font_sub = ImageFont.truetype(FONT_SEGOE_BOLD, 28)
-    d.text((140, 109), "8°", font=font_sub, fill=(255, 255, 255, 255))
-    d.line([198, 110, 198, 138], fill=(110, 110, 110, 255), width=2)
-    d.text((216, 109), "DOM", font=font_sub, fill=(*c_acc[2], 255))
-    d.text((292, 109), "08", font=font_sub, fill=(255, 255, 255, 255))
-    d.text((334, 109), "NOV", font=font_sub, fill=(*c_acc[2], 255))
+        d.arc([12, 12, 468, 468], start=132, end=228, fill=(42, 42, 42, 255), width=7)
+        d.arc([12, 12, 468, 468], start=132, end=218, fill=(*c_sec[2], 255), width=7)
+        d.arc([12, 12, 468, 468], start=-48, end=48, fill=(42, 42, 42, 255), width=7)
+        d.arc([12, 12, 468, 468], start=-38, end=48, fill=(*c_sec[2], 255), width=7)
 
-    # Centered Time 10:09 with 2-dot colon
-    mset = metrics["normal"]
-    digits = [("1", "white"), ("0", "white"), (":", "white"), ("0", digit_key), ("9", digit_key)]
-    gap_d = 8
-    gap_c = 12
-    total_w = mset["1"]["w"] + gap_d + mset["0"]["w"] + gap_c + mset[":"]["w"] + gap_c + mset["0"]["w"] + gap_d + mset["9"]["w"]
-    cur_x = round((480 - total_w) / 2)
-    time_y = 170
-    for idx, (ch, ckey) in enumerate(digits):
-        fname = "colon.png" if ch == ":" else f"{ch}.png"
-        gim = Image.open(os.path.join(ASSETS_DIR, "clock", ckey, fname))
-        canvas.alpha_composite(gim, (cur_x, time_y))
-        cur_x += gim.width + (gap_c if idx in (1, 2) else gap_d)
+        bat_icon = Image.open(os.path.join(ASSETS_DIR, "icons", "battery", "white", "2.png"))
+        canvas.alpha_composite(bat_icon, (182, 48))
+        font_bat = ImageFont.truetype(FONT_SEGOE_BOLD, 28)
+        d.text((234, 42), "64%", font=font_bat, fill=(255, 255, 255, 255))
 
-    # Dual pills labels & values (Left pill = primary color, Right pill = secondary/minutes color)
-    font_lbl = ImageFont.truetype(FONT_SEGOE_BOLD, 19)
-    font_val = ImageFont.truetype(FONT_SEGOE_BOLD, 32)
-    centers = [111, 193, 287, 369]
-    items = [("HRV", "66", c_acc[2]), ("RHR", "44", c_acc[2]), ("BIO", "55", c_dig[2]), ("PAI", "84", c_dig[2])]
-    for cx_col, (lbl, val, l_rgb) in zip(centers, items):
-        lb = d.textbbox((0, 0), lbl, font=font_lbl)
-        d.text((cx_col - (lb[2] - lb[0]) // 2, 300), lbl, font=font_lbl, fill=(*l_rgb, 255))
-        vb = d.textbbox((0, 0), val, font=font_val)
-        d.text((cx_col - (vb[2] - vb[0]) // 2, 318), val, font=font_val, fill=(255, 255, 255, 255))
+        w_icon = Image.open(os.path.join(ASSETS_DIR, "icons", "weather", "28.png"))
+        canvas.alpha_composite(w_icon, (96, 110))
+        font_sub = ImageFont.truetype(FONT_SEGOE_BOLD, 28)
+        d.text((140, 109), "8°", font=font_sub, fill=(255, 255, 255, 255))
+        d.line([198, 110, 198, 138], fill=(110, 110, 110, 255), width=2)
+        d.text((216, 109), "DOM", font=font_sub, fill=(*c_sec[2], 255))
+        d.text((292, 109), "08", font=font_sub, fill=(255, 255, 255, 255))
+        d.text((334, 109), "NOV", font=font_sub, fill=(*c_sec[2], 255))
 
-    # Bottom HR + sparkline
-    heart = Image.open(os.path.join(ASSETS_DIR, "icons", "heart.png"))
-    canvas.alpha_composite(heart, (194, 380))
-    d.text((238, 374), "47", font=font_val, fill=(255, 255, 255, 255))
+        mset = metrics["normal"]
+        digits = [
+            ("1", left_key, "clock_outline" if left_outline else "clock"),
+            ("0", left_key, "clock_outline" if left_outline else "clock"),
+            (":", "white", "clock"),
+            ("0", right_key, "clock_outline" if right_outline else "clock"),
+            ("9", right_key, "clock_outline" if right_outline else "clock"),
+        ]
+        gap_d, gap_c = 8, 12
+        total_w = mset["1"]["w"] + gap_d + mset["0"]["w"] + gap_c + mset[":"]["w"] + gap_c + mset["0"]["w"] + gap_d + mset["9"]["w"]
+        cur_x = round((480 - total_w) / 2)
+        for idx, (ch, ckey, folder) in enumerate(digits):
+            fname = "colon.png" if ch == ":" else f"{ch}.png"
+            gim = Image.open(os.path.join(ASSETS_DIR, folder, ckey, fname))
+            canvas.alpha_composite(gim, (cur_x, 170))
+            cur_x += gim.width + (gap_c if idx in (1, 2) else gap_d)
 
-    spark_pts = [
-        (160, 430), (171, 424), (182, 429), (193, 420), (204, 427),
-        (215, 424), (226, 431), (237, 429), (248, 422), (259, 430),
-        (270, 426), (281, 421), (292, 427), (303, 430), (316, 428),
+        font_lbl = ImageFont.truetype(FONT_SEGOE_BOLD, 19)
+        font_val = ImageFont.truetype(FONT_SEGOE_BOLD, 32)
+        centers = [111, 193, 287, 369]
+        for idx, (cx_col, (lbl, val)) in enumerate(zip(centers, fields)):
+            l_rgb = c_left[2] if idx < 2 else c_right[2]
+            lb = d.textbbox((0, 0), lbl, font=font_lbl)
+            d.text((cx_col - (lb[2] - lb[0]) // 2, 300), lbl, font=font_lbl, fill=(*l_rgb, 255))
+            vb = d.textbbox((0, 0), val, font=font_val)
+            d.text((cx_col - (vb[2] - vb[0]) // 2, 318), val, font=font_val, fill=(255, 255, 255, 255))
+
+        heart = Image.open(os.path.join(ASSETS_DIR, "icons", "heart.png"))
+        canvas.alpha_composite(heart, (194, 380))
+        d.text((238, 374), "47", font=font_val, fill=(255, 255, 255, 255))
+
+        spark_pts = [
+            (160, 430), (171, 424), (182, 429), (193, 420), (204, 427),
+            (215, 424), (226, 431), (237, 429), (248, 422), (259, 430),
+            (270, 426), (281, 421), (292, 427), (303, 430), (316, 428),
+        ]
+        d.line(spark_pts, fill=(*HEART_RGB, 255), width=3)
+        lx, ly = spark_pts[-1]
+        d.ellipse([lx - 3, ly - 3, lx + 3, ly + 3], fill=(*HEART_RGB, 255))
+
+    mask_c = Image.new("L", (480, 480), 0)
+    ImageDraw.Draw(mask_c).ellipse([0, 0, 479, 479], fill=255)
+    out = Image.new("RGBA", (480, 480), (0, 0, 0, 0))
+    out.paste(canvas, (0, 0), mask_c)
+    ensure_dir(os.path.dirname(out_path))
+    out.save(out_path)
+    return out
+
+
+def render_edit_mode_preview(out_path):
+    edir = os.path.join(ASSETS_DIR, "editor")
+    canvas = Image.open(os.path.join(edir, "mask.png")).convert("RGBA")
+
+    zones = [
+        (118, 36, 244, 112, "sec_lavender.png", False),
+        (42, 162, 184, 122, "left_white_on_solid_off_outline.png", True),
+        (254, 162, 184, 122, "right_lavender_solid.png", False),
+        (70, 294, 82, 70, "field_hrv.png", False),
+        (154, 294, 82, 70, "field_rhr.png", False),
+        (244, 294, 82, 70, "field_bio.png", False),
+        (328, 294, 82, 70, "field_pai.png", False),
     ]
-    d.line(spark_pts, fill=(*HEART_RGB, 255), width=3)
-    lx, ly = spark_pts[-1]
-    d.ellipse([lx - 3, ly - 3, lx + 3, ly + 3], fill=(*HEART_RGB, 255))
+    for zx, zy, zw, zh, prev_name, selected in zones:
+        prev_im = Image.open(os.path.join(edir, prev_name)).convert("RGBA")
+        frame_name = f"select_{zw}x{zh}.png" if selected else f"unselect_{zw}x{zh}.png"
+        frame_im = Image.open(os.path.join(edir, frame_name)).convert("RGBA")
+        canvas.alpha_composite(prev_im, (zx, zy))
+        canvas.alpha_composite(frame_im, (zx, zy))
+
+    # Draw sample light tooltip pill above selected left clock zone (x=52, y=128)
+    tips_im = Image.open(os.path.join(edir, "tips.png")).convert("RGBA")
+    canvas.alpha_composite(tips_im, (52, 128))
+    dt = ImageDraw.Draw(canvas)
+    font_tip = ImageFont.truetype(FONT_SEGOE_BOLD, 14)
+    tb = dt.textbbox((0, 0), "White: Sol/Out", font=font_tip)
+    dt.text((52 + (164 - (tb[2] - tb[0])) // 2 - tb[0], 128 + (28 - (tb[3] - tb[1])) // 2 - tb[1]), "White: Sol/Out", font=font_tip, fill=(0, 0, 0, 255))
 
     mask_c = Image.new("L", (480, 480), 0)
     ImageDraw.Draw(mask_c).ellipse([0, 0, 479, 479], fill=255)
@@ -498,9 +735,32 @@ def main():
     generate_editor_assets()
     write_glyph_metrics_js(metrics)
 
-    prev = render_composite_preview("lavender", "white", metrics, os.path.join(ARTIFACT_DIR, "preview_dual_lavender.png"))
+    prev = render_composite_preview(
+        "white",
+        "lavender",
+        "lavender",
+        metrics,
+        os.path.join(ARTIFACT_DIR, "preview_dual_lavender.png"),
+        left_outline=False,
+        right_outline=False,
+        aod_mode=False,
+    )
+    render_composite_preview(
+        "white",
+        "lavender",
+        "lavender",
+        metrics,
+        os.path.join(ARTIFACT_DIR, "preview_dual_lavender_aod.png"),
+        left_outline=True,
+        right_outline=False,
+        aod_mode=True,
+    )
+    render_edit_mode_preview(os.path.join(ARTIFACT_DIR, "preview_dual_lavender_edit.png"))
+
+    ensure_dir(DOCS_DIR)
+    prev.save(os.path.join(DOCS_DIR, "lavender_preview.png"))
     prev.resize((324, 324), Image.Resampling.LANCZOS).save(os.path.join(ASSETS_DIR, "icon.png"))
-    print("Dual Pill Lavender assets generated successfully!")
+    print("TR3X Lavender v2.0.0 Option B assets generated successfully!")
 
 
 if __name__ == "__main__":

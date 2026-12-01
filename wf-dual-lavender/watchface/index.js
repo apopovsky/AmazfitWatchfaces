@@ -1,17 +1,29 @@
 import * as ui from '@zos/ui'
 import * as sensor from '@zos/sensor'
-import { GLYPH_METRICS, PALETTE } from './glyphs'
+import { GLYPH_METRICS, PALETTE, CLOCK_COMBOS, DATA_FIELDS } from './glyphs'
 
 const W = ui.widget || (typeof hmUI !== 'undefined' && hmUI.widget)
 const PROP = ui.prop || (typeof hmUI !== 'undefined' && hmUI.prop)
 const ALIGN = ui.align || (typeof hmUI !== 'undefined' && hmUI.align)
 const SL = ui.show_level || (typeof hmUI !== 'undefined' && hmUI.show_level)
 
-const EDIT_PRIMARY_ID = 101
-const EDIT_SECONDARY_ID = 102
+const EDIT_SEC_COLOR_ID = 101
+const EDIT_LEFT_CLOCK_ID = 102
+const EDIT_RIGHT_CLOCK_ID = 103
+const EDIT_FIELD_1_ID = 104
+const EDIT_FIELD_2_ID = 105
+const EDIT_FIELD_3_ID = 106
+const EDIT_FIELD_4_ID = 107
 
-const PRIMARY_TYPE_BASE = 100100
-const SECONDARY_TYPE_BASE = 100200
+const SEC_COLOR_BASE = 100100
+const LEFT_CLOCK_BASE = 100200
+const RIGHT_CLOCK_BASE = 100300
+const FIELD_BASES = [100400, 100500, 100600, 100700]
+
+const DEFAULT_SEC_COLOR_IDX = 0 // Lavender
+const DEFAULT_LEFT_CLOCK_IDX = 6 // White + ON Solid / OFF Outline (1*4 + 2)
+const DEFAULT_RIGHT_CLOCK_IDX = 0 // Lavender + Solid (0*4 + 0)
+const DEFAULT_FIELD_IDXS = [0, 1, 2, 3] // HRV, RHR, BIO, PAI
 
 const DAYS_ES = ['', 'LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB', 'DOM']
 const MONTHS_ES = ['', 'ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC']
@@ -19,6 +31,12 @@ const MONTHS_ES = ['', 'ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', '
 const DATA_FONT_WHITE = Array.from({ length: 10 }, (_, i) => `data/white/${i}.png`)
 const DATA_FONT_TOP = Array.from({ length: 10 }, (_, i) => `data/top/${i}.png`)
 const WEATHER_IMAGES = Array.from({ length: 29 }, (_, i) => `icons/weather/${i}.png`)
+
+const SYSTEM_FIELD_DT = {
+  hrv: 'HRV',
+  bio: 'BIO_CHARGE',
+  pai: 'PAI_WEEKLY',
+}
 
 const HEART_COLOR = 0xFF435A
 const TRACK_COLOR = 0x2A2A2A
@@ -50,6 +68,20 @@ function resolveDataType(key) {
     return hmUI.data_type[key]
   }
   return undefined
+}
+
+function readIndex(group, base, len, defaultIdx) {
+  const raw = group.getProperty(PROP.CURRENT_TYPE)
+  if (typeof raw !== 'number' || raw < base) return defaultIdx
+  return Math.max(0, Math.min(len - 1, raw - base))
+}
+
+function safeCreateSensor(Ctor) {
+  try {
+    return Ctor ? new Ctor() : null
+  } catch (_e) {
+    return null
+  }
 }
 
 function buildSparklinePoints(todayData, currentMinOfDay) {
@@ -119,8 +151,8 @@ WatchFace({
     const showAod = SL.ONLY_AOD
     const showEdit = SL.ONLY_EDIT
 
-    // 1. Editable Color Selectors (Arcs/Pills Accent + Minute Digit Color)
-    // IMPORTANT: Do NOT set show_level: showEdit on WATCHFACE_EDIT_GROUP!
+    // 1. In-Place Watchface Editor (Mask + 7 Editable Zones, Option B unified Clock Color+Style)
+    // IMPORTANT: Never set show_level: showEdit on WATCHFACE_EDIT_GROUP!
     ui.createWidget(W.WATCHFACE_EDIT_MASK, {
       x: 0,
       y: 0,
@@ -130,71 +162,146 @@ WatchFace({
       show_level: showEdit,
     })
 
-    const primaryGroup = ui.createWidget(W.WATCHFACE_EDIT_GROUP, {
-      edit_id: EDIT_PRIMARY_ID,
-      x: 72,
-      y: 162,
-      w: 156,
-      h: 136,
-      select_image: 'editor/select.png',
-      un_select_image: 'editor/unselect.png',
-      default_type: PRIMARY_TYPE_BASE + 0, // Lavender default
+    const secColorGroup = ui.createWidget(W.WATCHFACE_EDIT_GROUP, {
+      edit_id: EDIT_SEC_COLOR_ID,
+      x: 118,
+      y: 36,
+      w: 244,
+      h: 112,
+      select_image: 'editor/select_244x112.png',
+      un_select_image: 'editor/unselect_244x112.png',
+      default_type: SEC_COLOR_BASE + DEFAULT_SEC_COLOR_IDX,
       optional_types: PALETTE.map((c, idx) => ({
-        type: PRIMARY_TYPE_BASE + idx,
-        preview: `editor/primary_${c.key}.png`,
+        type: SEC_COLOR_BASE + idx,
+        preview: `editor/sec_${c.key}.png`,
         title_en: `Tema: ${c.name}`,
         title_sc: `Tema: ${c.name}`,
         title_tc: `Tema: ${c.name}`,
       })),
       count: PALETTE.length,
       tips_BG: 'editor/tips.png',
-      tips_x: 18,
-      tips_y: 142,
-      tips_width: 120,
+      tips_x: 40,
+      tips_y: 116,
+      tips_width: 164,
       tips_margin: 4,
     })
 
-    const secondaryGroup = ui.createWidget(W.WATCHFACE_EDIT_GROUP, {
-      edit_id: EDIT_SECONDARY_ID,
-      x: 252,
+    const leftClockGroup = ui.createWidget(W.WATCHFACE_EDIT_GROUP, {
+      edit_id: EDIT_LEFT_CLOCK_ID,
+      x: 42,
       y: 162,
-      w: 156,
-      h: 136,
-      select_image: 'editor/select.png',
-      un_select_image: 'editor/unselect.png',
-      default_type: SECONDARY_TYPE_BASE + 1, // White default
-      optional_types: PALETTE.map((c, idx) => ({
-        type: SECONDARY_TYPE_BASE + idx,
-        preview: `editor/secondary_${c.key}.png`,
-        title_en: `Min: ${c.name}`,
-        title_sc: `Min: ${c.name}`,
-        title_tc: `Min: ${c.name}`,
+      w: 184,
+      h: 122,
+      select_image: 'editor/select_184x122.png',
+      un_select_image: 'editor/unselect_184x122.png',
+      default_type: LEFT_CLOCK_BASE + DEFAULT_LEFT_CLOCK_IDX,
+      optional_types: CLOCK_COMBOS.map((cb, idx) => ({
+        type: LEFT_CLOCK_BASE + idx,
+        preview: `editor/left_${cb.comboKey}.png`,
+        title_en: cb.title,
+        title_sc: cb.title,
+        title_tc: cb.title,
       })),
-      count: PALETTE.length,
+      count: CLOCK_COMBOS.length,
       tips_BG: 'editor/tips.png',
-      tips_x: 18,
-      tips_y: 142,
-      tips_width: 120,
+      tips_x: 10,
+      tips_y: -34,
+      tips_width: 164,
       tips_margin: 4,
     })
 
-    const readTheme = () => {
-      const pRaw = primaryGroup.getProperty(PROP.CURRENT_TYPE)
-      const sRaw = secondaryGroup.getProperty(PROP.CURRENT_TYPE)
-      const pI = Math.max(0, Math.min(PALETTE.length - 1, (typeof pRaw === 'number' && pRaw >= PRIMARY_TYPE_BASE ? pRaw : PRIMARY_TYPE_BASE + 0) - PRIMARY_TYPE_BASE))
-      const sI = Math.max(0, Math.min(PALETTE.length - 1, (typeof sRaw === 'number' && sRaw >= SECONDARY_TYPE_BASE ? sRaw : SECONDARY_TYPE_BASE + 1) - SECONDARY_TYPE_BASE))
-      return { primary: PALETTE[pI], secondary: PALETTE[sI] }
+    const rightClockGroup = ui.createWidget(W.WATCHFACE_EDIT_GROUP, {
+      edit_id: EDIT_RIGHT_CLOCK_ID,
+      x: 254,
+      y: 162,
+      w: 184,
+      h: 122,
+      select_image: 'editor/select_184x122.png',
+      un_select_image: 'editor/unselect_184x122.png',
+      default_type: RIGHT_CLOCK_BASE + DEFAULT_RIGHT_CLOCK_IDX,
+      optional_types: CLOCK_COMBOS.map((cb, idx) => ({
+        type: RIGHT_CLOCK_BASE + idx,
+        preview: `editor/right_${cb.comboKey}.png`,
+        title_en: cb.title,
+        title_sc: cb.title,
+        title_tc: cb.title,
+      })),
+      count: CLOCK_COMBOS.length,
+      tips_BG: 'editor/tips.png',
+      tips_x: 10,
+      tips_y: -34,
+      tips_width: 164,
+      tips_margin: 4,
+    })
+
+    const fieldEditSpecs = [
+      { id: EDIT_FIELD_1_ID, x: 70 },
+      { id: EDIT_FIELD_2_ID, x: 154 },
+      { id: EDIT_FIELD_3_ID, x: 244 },
+      { id: EDIT_FIELD_4_ID, x: 328 },
+    ]
+
+    const fieldGroups = fieldEditSpecs.map((spec, slotIdx) => {
+      const base = FIELD_BASES[slotIdx]
+      return ui.createWidget(W.WATCHFACE_EDIT_GROUP, {
+        edit_id: spec.id,
+        x: spec.x,
+        y: 294,
+        w: 82,
+        h: 70,
+        select_image: 'editor/select_82x70.png',
+        un_select_image: 'editor/unselect_82x70.png',
+        default_type: base + DEFAULT_FIELD_IDXS[slotIdx],
+        optional_types: DATA_FIELDS.map((f, idx) => ({
+          type: base + idx,
+          preview: `editor/field_${f.key}.png`,
+          title_en: `Dato ${slotIdx + 1}: ${f.label}`,
+          title_sc: `Dato ${slotIdx + 1}: ${f.label}`,
+          title_tc: `Dato ${slotIdx + 1}: ${f.label}`,
+        })),
+        count: DATA_FIELDS.length,
+        tips_BG: 'editor/tips.png',
+        tips_x: -41,
+        tips_y: -34,
+        tips_width: 164,
+        tips_margin: 4,
+      })
+    })
+
+    const readConfig = () => {
+      const secColor = PALETTE[readIndex(secColorGroup, SEC_COLOR_BASE, PALETTE.length, DEFAULT_SEC_COLOR_IDX)]
+      const leftCombo = CLOCK_COMBOS[readIndex(leftClockGroup, LEFT_CLOCK_BASE, CLOCK_COMBOS.length, DEFAULT_LEFT_CLOCK_IDX)]
+      const rightCombo = CLOCK_COMBOS[readIndex(rightClockGroup, RIGHT_CLOCK_BASE, CLOCK_COMBOS.length, DEFAULT_RIGHT_CLOCK_IDX)]
+      return {
+        secColor,
+        leftColor: { key: leftCombo.colorKey, normalHex: leftCombo.normalHex, aodHex: leftCombo.aodHex },
+        rightColor: { key: rightCombo.colorKey, normalHex: rightCombo.normalHex, aodHex: rightCombo.aodHex },
+        leftStyle: { normalSolid: leftCombo.normalSolid, aodSolid: leftCombo.aodSolid },
+        rightStyle: { normalSolid: rightCombo.normalSolid, aodSolid: rightCombo.aodSolid },
+        fields: fieldGroups.map((grp, slotIdx) =>
+          DATA_FIELDS[readIndex(grp, FIELD_BASES[slotIdx], DATA_FIELDS.length, DEFAULT_FIELD_IDXS[slotIdx])],
+        ),
+      }
     }
 
-    let { primary, secondary } = readTheme()
+    let cfg = readConfig()
 
-    // 2. Background (Top Battery Capsule + Left Biometric Pill in primary, Right Biometric Pill in secondary)
+    // 2. Background (Top Battery Capsule in secondary) + Left & Right Biometric Pills
     const bgWidget = ui.createWidget(W.IMG, {
       x: 0,
       y: 0,
       w: 480,
       h: 480,
-      src: `bg_${primary.key}.png`,
+      src: `bg_${cfg.secColor.key}.png`,
+      show_level: showNormal,
+    })
+
+    const leftPillWidget = ui.createWidget(W.IMG, {
+      x: 68,
+      y: 294,
+      w: 168,
+      h: 70,
+      src: `pills/pill_${cfg.leftColor.key}.png`,
       show_level: showNormal,
     })
 
@@ -203,7 +310,7 @@ WatchFace({
       y: 294,
       w: 168,
       h: 70,
-      src: `pills/pill_${secondary.key}.png`,
+      src: `pills/pill_${cfg.rightColor.key}.png`,
       show_level: showNormal,
     })
 
@@ -216,7 +323,7 @@ WatchFace({
       show_level: showAod,
     })
 
-    // 3. Slim Left & Right Perimeter Progress Arcs
+    // 3. Slim Left & Right Perimeter Progress Arcs (Secondary color)
     const stepsArcSpec = {
       center_x: 240,
       center_y: 240,
@@ -224,7 +331,7 @@ WatchFace({
       line_width: 7,
       start_angle: 222,
       end_angle: 318,
-      color: primary.normalHex,
+      color: cfg.secColor.normalHex,
     }
     const calArcSpec = {
       center_x: 240,
@@ -233,7 +340,7 @@ WatchFace({
       line_width: 7,
       start_angle: 138,
       end_angle: 42,
-      color: primary.normalHex,
+      color: cfg.secColor.normalHex,
     }
 
     ui.createWidget(W.ARC_PROGRESS, {
@@ -282,7 +389,7 @@ WatchFace({
       show_level: showNormal,
     })
 
-    // 5. Weather Icon + Temperature | Spanish Date (DOM & NOV in accent, 08 in white)
+    // 5. Weather Icon + Temperature | Spanish Date (DOM & NOV in secondary color, 08 in white)
     const weatherDt = resolveDataType('WEATHER')
     if (weatherDt !== undefined) {
       ui.createWidget(W.IMG_LEVEL, {
@@ -331,7 +438,7 @@ WatchFace({
       w: 70,
       h: 38,
       text: 'DOM',
-      color: primary.normalHex,
+      color: cfg.secColor.normalHex,
       text_size: 27,
       align_h: ALIGN.LEFT,
       align_v: ALIGN.CENTER_V,
@@ -355,7 +462,7 @@ WatchFace({
       w: 76,
       h: 38,
       text: 'NOV',
-      color: primary.normalHex,
+      color: cfg.secColor.normalHex,
       text_size: 27,
       align_h: ALIGN.LEFT,
       align_v: ALIGN.CENTER_V,
@@ -366,16 +473,16 @@ WatchFace({
       x: 90,
       y: 282,
       w: 300,
-      h: 36,
+      h: 38,
       text: 'DOM 08 NOV',
       color: 0x9E9E9E,
-      text_size: 26,
+      text_size: 27,
       align_h: ALIGN.CENTER_H,
       align_v: ALIGN.CENTER_V,
       show_level: showAod,
     })
 
-    // 6. Optically Centered Digital Clock with Triple-Dot Colon (⋮)
+    // 6. Optically Centered Digital Clock (Normal + AOD, Solid/Outline per side)
     const normalClockDigits = Array.from({ length: 5 }, () =>
       ui.createWidget(W.IMG, {
         x: 0,
@@ -394,56 +501,46 @@ WatchFace({
       }),
     )
 
-    // 7. Dual Rounded Biometric Pills (HRV | RHR and BIO | PAI)
+    // 7. 4 Configurable Biometric Data Field Slots inside Dual Pills
     const colCenters = [111, 193, 287, 369]
-    const cardSpecs = [
-      { label: 'HRV', dataKey: 'HRV' },
-      { label: 'RHR', dataKey: 'RHR' },
-      { label: 'BIO', dataKey: 'BIO_CHARGE' },
-      { label: 'PAI', dataKey: 'PAI_WEEKLY' },
-    ]
-
-    let rhrValueWidget = null
-    const labelWidgets = []
-
-    cardSpecs.forEach((spec, idx) => {
-      const cx = colCenters[idx]
+    const slotWidgets = colCenters.map((cx, idx) => {
       const boxW = 78
       const boxX = cx - boxW / 2
       const isRightPill = idx >= 2
+      const initField = cfg.fields[idx]
 
-      labelWidgets.push(
-        ui.createWidget(W.TEXT, {
-          x: boxX,
-          y: 299,
-          w: boxW,
-          h: 22,
-          text: spec.label,
-          color: isRightPill ? secondary.normalHex : primary.normalHex,
-          text_size: 19,
-          align_h: ALIGN.CENTER_H,
-          align_v: ALIGN.CENTER_V,
-          show_level: showNormal,
-        }),
-      )
+      const labelWidget = ui.createWidget(W.TEXT, {
+        x: boxX,
+        y: 299,
+        w: boxW,
+        h: 22,
+        text: initField.label,
+        color: isRightPill ? cfg.rightColor.normalHex : cfg.leftColor.normalHex,
+        text_size: 19,
+        align_h: ALIGN.CENTER_H,
+        align_v: ALIGN.CENTER_V,
+        show_level: showNormal,
+      })
 
-      if (spec.dataKey === 'RHR') {
-        rhrValueWidget = ui.createWidget(W.TEXT, {
-          x: boxX,
-          y: 318,
-          w: boxW,
-          h: 36,
-          text: '--',
-          color: 0xFFFFFF,
-          text_size: 32,
-          align_h: ALIGN.CENTER_H,
-          align_v: ALIGN.CENTER_V,
-          show_level: showNormal,
-        })
-      } else {
-        const dt = resolveDataType(spec.dataKey)
+      const textValueWidget = ui.createWidget(W.TEXT, {
+        x: boxX,
+        y: 318,
+        w: boxW,
+        h: 36,
+        text: '--',
+        color: 0xFFFFFF,
+        text_size: 31,
+        align_h: ALIGN.CENTER_H,
+        align_v: ALIGN.CENTER_V,
+        show_level: showNormal,
+      })
+      textValueWidget.setProperty(PROP.VISIBLE, false)
+
+      const imgWidgets = {}
+      Object.keys(SYSTEM_FIELD_DT).forEach((fieldKey) => {
+        const dt = resolveDataType(SYSTEM_FIELD_DT[fieldKey])
         if (dt !== undefined) {
-          ui.createWidget(W.TEXT_IMG, {
+          const w = ui.createWidget(W.TEXT_IMG, {
             x: boxX,
             y: 321,
             w: boxW,
@@ -455,21 +552,14 @@ WatchFace({
             type: dt,
             show_level: showNormal,
           })
+          w.setProperty(PROP.VISIBLE, false)
+          imgWidgets[fieldKey] = w
         } else {
-          ui.createWidget(W.TEXT, {
-            x: boxX,
-            y: 318,
-            w: boxW,
-            h: 36,
-            text: '--',
-            color: 0xFFFFFF,
-            text_size: 32,
-            align_h: ALIGN.CENTER_H,
-            align_v: ALIGN.CENTER_V,
-            show_level: showNormal,
-          })
+          imgWidgets[fieldKey] = null
         }
-      }
+      })
+
+      return { labelWidget, textValueWidget, imgWidgets }
     })
 
     // 8. Bottom Heart Rate + Sparkline
@@ -498,15 +588,17 @@ WatchFace({
       })
     }
 
-    const sparklineWidget = ui.createWidget(W.GRADKIENT_POLYLINE, {
-      x: SPARK_BOX.x,
-      y: SPARK_BOX.y,
-      w: SPARK_BOX.w,
-      h: SPARK_BOX.h,
-      line_color: HEART_COLOR,
-      line_width: 3,
-      show_level: showNormal,
-    })
+    const sparklineWidget = W.GRADKIENT_POLYLINE
+      ? ui.createWidget(W.GRADKIENT_POLYLINE, {
+          x: SPARK_BOX.x,
+          y: SPARK_BOX.y,
+          w: SPARK_BOX.w,
+          h: SPARK_BOX.h,
+          line_color: HEART_COLOR,
+          line_width: 3,
+          show_level: showNormal,
+        })
+      : null
 
     const sparkDotWidget = ui.createWidget(W.CIRCLE, {
       center_x: -20,
@@ -546,8 +638,140 @@ WatchFace({
     const heartSensor = new sensor.HeartRate()
     const stepSensor = new sensor.Step()
     const calorieSensor = new sensor.Calorie()
+    const distanceSensor = safeCreateSensor(sensor.Distance)
+    const paiSensor = safeCreateSensor(sensor.Pai)
+    const spo2Sensor = safeCreateSensor(sensor.BloodOxygen)
+    const baroSensor = safeCreateSensor(sensor.Barometer)
 
-    const layoutGlyphRow = (widgets, chars, folderPrefix, accentKey, metricSet, gapDigit, gapColon) => {
+    const formatSlotValue = (fieldKey) => {
+      switch (fieldKey) {
+        case 'rhr': {
+          try {
+            const rhr = heartSensor.getResting()
+            return rhr && rhr > 0 ? String(rhr) : '--'
+          } catch (_e) {
+            return '--'
+          }
+        }
+        case 'steps': {
+          try {
+            const v = stepSensor.getCurrent()
+            return typeof v === 'number' && v >= 0 ? String(v) : '--'
+          } catch (_e) {
+            return '--'
+          }
+        }
+        case 'cal': {
+          try {
+            const v = calorieSensor.getCurrent()
+            return typeof v === 'number' && v >= 0 ? String(v) : '--'
+          } catch (_e) {
+            return '--'
+          }
+        }
+        case 'dist': {
+          if (!distanceSensor) return '--'
+          try {
+            const meters = distanceSensor.getCurrent()
+            if (typeof meters !== 'number' || meters < 0) return '--'
+            const km = meters / 1000
+            return km >= 100 ? String(Math.round(km)) : km.toFixed(1)
+          } catch (_e) {
+            return '--'
+          }
+        }
+        case 'spo2': {
+          if (!spo2Sensor) return '--'
+          try {
+            const res = spo2Sensor.getCurrent()
+            if (res && typeof res.value === 'number' && res.value > 0) {
+              return `${res.value}%`
+            }
+            if (typeof spo2Sensor.getLastDay === 'function') {
+              const arr = spo2Sensor.getLastDay()
+              if (Array.isArray(arr)) {
+                for (let i = arr.length - 1; i >= 0; i--) {
+                  if (typeof arr[i] === 'number' && arr[i] > 0) {
+                    return `${arr[i]}%`
+                  }
+                }
+              }
+            }
+          } catch (_e) {}
+          return '--'
+        }
+        case 'alti': {
+          if (!baroSensor) return '--'
+          try {
+            const alt = baroSensor.getAltitude()
+            if (typeof alt === 'number' && !Number.isNaN(alt) && alt > -1000 && alt < 10000) {
+              return String(Math.round(alt))
+            }
+          } catch (_e) {}
+          return '--'
+        }
+        case 'batt': {
+          try {
+            const pct = Math.max(0, Math.min(100, batterySensor.getCurrent() || 0))
+            return `${pct}%`
+          } catch (_e) {
+            return '--'
+          }
+        }
+        case 'pai': {
+          if (!paiSensor) return '--'
+          try {
+            const total = paiSensor.getTotal()
+            return typeof total === 'number' && total >= 0 ? String(total) : '--'
+          } catch (_e) {
+            return '--'
+          }
+        }
+        default:
+          return '--'
+      }
+    }
+
+    const updateDataSlots = () => {
+      slotWidgets.forEach((slot, idx) => {
+        const field = cfg.fields[idx]
+        const labelColor = idx >= 2 ? cfg.rightColor.normalHex : cfg.leftColor.normalHex
+        slot.labelWidget.setProperty(PROP.TEXT, field.label)
+        slot.labelWidget.setProperty(PROP.COLOR, labelColor)
+
+        const activeSysWidget = slot.imgWidgets[field.key] || null
+        Object.keys(slot.imgWidgets).forEach((k) => {
+          const w = slot.imgWidgets[k]
+          if (w && k !== field.key) {
+            w.setProperty(PROP.VISIBLE, false)
+          }
+        })
+
+        if (activeSysWidget) {
+          slot.textValueWidget.setProperty(PROP.VISIBLE, false)
+          activeSysWidget.setProperty(PROP.VISIBLE, true)
+        } else {
+          const valStr = formatSlotValue(field.key)
+          const textSize = valStr.length <= 3 ? 31 : valStr.length === 4 ? 25 : 21
+          slot.textValueWidget.setProperty(PROP.VISIBLE, true)
+          slot.textValueWidget.setProperty(PROP.TEXT_SIZE, textSize)
+          slot.textValueWidget.setProperty(PROP.TEXT, valStr)
+        }
+      })
+    }
+
+    const layoutGlyphRow = (
+      widgets,
+      chars,
+      isAod,
+      leftColorKey,
+      rightColorKey,
+      leftOutline,
+      rightOutline,
+      metricSet,
+      gapDigit,
+      gapColon,
+    ) => {
       let totalW = 0
       const widths = []
       for (let i = 0; i < 5; i++) {
@@ -569,11 +793,26 @@ WatchFace({
           widget.setProperty(PROP.VISIBLE, false)
           continue
         }
-        const colorFolder = i >= 3 ? accentKey : 'white'
+        let folder
+        let colorKey
+        if (i < 2) {
+          folder = isAod
+            ? (leftOutline ? 'clock_aod_outline' : 'clock_aod')
+            : (leftOutline ? 'clock_outline' : 'clock')
+          colorKey = leftColorKey
+        } else if (i === 2) {
+          folder = isAod ? 'clock_aod' : 'clock'
+          colorKey = 'white'
+        } else {
+          folder = isAod
+            ? (rightOutline ? 'clock_aod_outline' : 'clock_aod')
+            : (rightOutline ? 'clock_outline' : 'clock')
+          colorKey = rightColorKey
+        }
         const fname = ch === ':' ? 'colon.png' : `${ch}.png`
         widget.setProperty(PROP.VISIBLE, true)
         widget.setProperty(PROP.X, curX)
-        widget.setProperty(PROP.SRC, `${folderPrefix}/${colorFolder}/${fname}`)
+        widget.setProperty(PROP.SRC, `${folder}/${colorKey}/${fname}`)
         curX += widths[i] + (i === 1 || i === 2 ? gapColon : gapDigit)
       }
     }
@@ -593,8 +832,35 @@ WatchFace({
         minStr[1],
       ]
 
-      layoutGlyphRow(normalClockDigits, chars, 'clock', secondary.key, GLYPH_METRICS.normal, 8, 12)
-      layoutGlyphRow(aodClockDigits, chars, 'clock_aod', secondary.key, GLYPH_METRICS.aod, 8, 12)
+      const leftNormalOutline = !cfg.leftStyle.normalSolid
+      const leftAodOutline = !cfg.leftStyle.aodSolid
+      const rightNormalOutline = !cfg.rightStyle.normalSolid
+      const rightAodOutline = !cfg.rightStyle.aodSolid
+
+      layoutGlyphRow(
+        normalClockDigits,
+        chars,
+        false,
+        cfg.leftColor.key,
+        cfg.rightColor.key,
+        leftNormalOutline,
+        rightNormalOutline,
+        GLYPH_METRICS.normal,
+        8,
+        12,
+      )
+      layoutGlyphRow(
+        aodClockDigits,
+        chars,
+        true,
+        cfg.leftColor.key,
+        cfg.rightColor.key,
+        leftAodOutline,
+        rightAodOutline,
+        GLYPH_METRICS.aod,
+        8,
+        12,
+      )
     }
 
     const updateDate = () => {
@@ -640,16 +906,11 @@ WatchFace({
       })
     }
 
-    const updateResting = () => {
-      if (!rhrValueWidget) return
-      const rhr = heartSensor.getResting()
-      rhrValueWidget.setProperty(PROP.TEXT, rhr && rhr > 0 ? String(rhr) : '--')
-    }
-
     const updateSparkline = () => {
       try {
         const today = heartSensor.getToday()
         const curMin = timeSensor.getHours() * 60 + timeSensor.getMinutes()
+        if (!sparklineWidget) return
         const pts = buildSparklinePoints(today, curMin)
         sparklineWidget.clear()
         if (pts.length >= 2) {
@@ -664,36 +925,67 @@ WatchFace({
       } catch (_e) {}
     }
 
-    const refreshAll = () => {
-      const nextTheme = readTheme()
-      if (nextTheme.primary.key !== primary.key || nextTheme.secondary.key !== secondary.key) {
-        primary = nextTheme.primary
-        secondary = nextTheme.secondary
-        stepsArcSpec.color = primary.normalHex
-        calArcSpec.color = primary.normalHex
-        bgWidget.setProperty(PROP.SRC, `bg_${primary.key}.png`)
-        rightPillWidget.setProperty(PROP.SRC, `pills/pill_${secondary.key}.png`)
-        dateWidgetDayName.setProperty(PROP.COLOR, primary.normalHex)
-        dateWidgetMonth.setProperty(PROP.COLOR, primary.normalHex)
-        labelWidgets.forEach((lw, idx) => lw.setProperty(PROP.COLOR, idx >= 2 ? secondary.normalHex : primary.normalHex))
+    const applyTheme = (next) => {
+      if (next.secColor.key !== cfg.secColor.key) {
+        stepsArcSpec.color = next.secColor.normalHex
+        calArcSpec.color = next.secColor.normalHex
+        bgWidget.setProperty(PROP.SRC, `bg_${next.secColor.key}.png`)
+        dateWidgetDayName.setProperty(PROP.COLOR, next.secColor.normalHex)
+        dateWidgetMonth.setProperty(PROP.COLOR, next.secColor.normalHex)
       }
+      if (next.leftColor.key !== cfg.leftColor.key) {
+        leftPillWidget.setProperty(PROP.SRC, `pills/pill_${next.leftColor.key}.png`)
+      }
+      if (next.rightColor.key !== cfg.rightColor.key) {
+        rightPillWidget.setProperty(PROP.SRC, `pills/pill_${next.rightColor.key}.png`)
+      }
+      cfg = next
+    }
+
+    const refreshAll = () => {
+      applyTheme(readConfig())
       updateTime()
       updateDate()
       updateBattery()
       updateProgressArcs()
-      updateResting()
+      updateDataSlots()
       updateSparkline()
     }
 
     refreshAll()
 
-    timeSensor.onPerMinute(updateTime)
+    const onBatteryChange = () => {
+      updateBattery()
+      updateDataSlots()
+    }
+    const onStepChange = () => {
+      updateProgressArcs()
+      updateDataSlots()
+    }
+    const onCalorieChange = () => {
+      updateProgressArcs()
+      updateDataSlots()
+    }
+    const onSlotSensorChange = () => {
+      updateDataSlots()
+    }
+
+    timeSensor.onPerMinute(refreshAll)
     timeSensor.onPerDay(updateDate)
-    batterySensor.onChange(updateBattery)
-    heartSensor.onRestingChange(updateResting)
+    batterySensor.onChange(onBatteryChange)
+    heartSensor.onRestingChange(onSlotSensorChange)
     heartSensor.onLastChange(updateSparkline)
-    stepSensor.onChange(updateProgressArcs)
-    calorieSensor.onChange(updateProgressArcs)
+    stepSensor.onChange(onStepChange)
+    calorieSensor.onChange(onCalorieChange)
+    if (distanceSensor && typeof distanceSensor.onChange === 'function') {
+      distanceSensor.onChange(onSlotSensorChange)
+    }
+    if (spo2Sensor && typeof spo2Sensor.onChange === 'function') {
+      spo2Sensor.onChange(onSlotSensorChange)
+    }
+    if (baroSensor && typeof baroSensor.onChange === 'function') {
+      baroSensor.onChange(onSlotSensorChange)
+    }
 
     ui.createWidget(W.WIDGET_DELEGATE, {
       resume_call: refreshAll,
@@ -701,11 +993,22 @@ WatchFace({
 
     this._cleanups.push(() => {
       try {
-        batterySensor.offChange(updateBattery)
-        heartSensor.offRestingChange(updateResting)
+        if (typeof timeSensor.offPerMinute === 'function') timeSensor.offPerMinute(refreshAll)
+        if (typeof timeSensor.offPerDay === 'function') timeSensor.offPerDay(updateDate)
+        batterySensor.offChange(onBatteryChange)
+        heartSensor.offRestingChange(onSlotSensorChange)
         heartSensor.offLastChange(updateSparkline)
-        stepSensor.offChange(updateProgressArcs)
-        calorieSensor.offChange(updateProgressArcs)
+        stepSensor.offChange(onStepChange)
+        calorieSensor.offChange(onCalorieChange)
+        if (distanceSensor && typeof distanceSensor.offChange === 'function') {
+          distanceSensor.offChange(onSlotSensorChange)
+        }
+        if (spo2Sensor && typeof spo2Sensor.offChange === 'function') {
+          spo2Sensor.offChange(onSlotSensorChange)
+        }
+        if (baroSensor && typeof baroSensor.offChange === 'function') {
+          baroSensor.offChange(onSlotSensorChange)
+        }
       } catch (_e) {}
     })
   },

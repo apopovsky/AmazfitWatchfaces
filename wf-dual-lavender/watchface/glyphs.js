@@ -143,3 +143,467 @@ export const PALETTE = [
     "aodHex": 12138305
   }
 ]
+export const STYLE_STATES = [
+  {
+    "key": "solid",
+    "name": "Solid",
+    "normalSolid": true,
+    "aodSolid": true
+  },
+  {
+    "key": "outline",
+    "name": "Outline",
+    "normalSolid": false,
+    "aodSolid": false
+  },
+  {
+    "key": "on_solid_off_outline",
+    "name": "Sol/Out",
+    "normalSolid": true,
+    "aodSolid": false
+  },
+  {
+    "key": "on_outline_off_solid",
+    "name": "Out/Sol",
+    "normalSolid": false,
+    "aodSolid": true
+  }
+]
+export const CLOCK_COMBOS = [
+  {
+    "comboKey": "lavender_solid",
+    "colorKey": "lavender",
+    "colorName": "Lavender",
+    "normalHex": 13018367,
+    "aodHex": 9204662,
+    "styleKey": "solid",
+    "styleName": "Solid",
+    "normalSolid": true,
+    "aodSolid": true,
+    "title": "Lavender: Solid"
+  },
+  {
+    "comboKey": "lavender_outline",
+    "colorKey": "lavender",
+    "colorName": "Lavender",
+    "normalHex": 13018367,
+    "aodHex": 9204662,
+    "styleKey": "outline",
+    "styleName": "Outline",
+    "normalSolid": false,
+    "aodSolid": false,
+    "title": "Lavender: Outline"
+  },
+  {
+    "comboKey": "lavender_on_solid_off_outline",
+    "colorKey": "lavender",
+    "colorName": "Lavender",
+    "normalHex": 13018367,
+    "aodHex": 9204662,
+    "styleKey": "on_solid_off_outline",
+    "styleName": "Sol/Out",
+    "normalSolid": true,
+    "aodSolid": false,
+    "title": "Lavender: Sol/Out"
+  },
+  {
+    "comboKey": "lavender_on_outline_off_solid",
+    "colorKey": "lavender",
+    "colorName": "Lavender",
+    "normalHex": 13018367,
+    "aodHex": 9204662,
+    "styleKey": "on_outline_off_solid",
+    "styleName": "Out/Sol",
+    "normalSolid": false,
+    "aodSolid": true,
+    "title": "Lavender: Out/Sol"
+  },
+  {
+    "comboKey": "white_solid",
+    "colorKey": "white",
+    "colorName": "White",
+    "normalHex": 16777215,
+    "aodHex": 11513775,
+    "styleKey": "solid",
+    "styleName": "Solid",
+    "normalSolid": true,
+    "aodSolid": true,
+    "title": "White: Solid"
+  },
+  {
+    "comboKey": "white_outline",
+    "colorKey": "white",
+    "colorName": "White",
+    "normalHex": 16777215,
+    "aodHex": 11513775,
+    "styleKey": "outline",
+    "styleName": "Outline",
+    "normalSolid": false,
+    "aodSolid": false,
+    "title": "White: Outline"
+  },
+  {
+    "comboKey": "white_on_solid_off_outline",
+    "colorKey": "white",
+    "colorName": "White",
+    "normalHex": 16777215,
+    "aodHex": 11513775,
+    "styleKey": "on_solid_off_outline",
+    "styleName": "Sol/Out",
+    "normalSolid": true,
+    "aodSolid": false,
+    "title": "White: Sol/Out"
+  },
+  {
+    "comboKey": "white_on_outline_off_solid",
+    "colorKey": "white",
+    "colorName": "White",
+    "normalHex": 16777215,
+    "aodHex": 11513775,
+    "styleKey": "on_outline_off_solid",
+    "styleName": "Out/Sol",
+    "normalSolid": false,
+    "aodSolid": true,
+    "title": "White: Out/Sol"
+  },
+  {
+    "comboKey": "mint_solid",
+    "colorKey": "mint",
+    "colorName": "Mint",
+    "normalHex": 3080102,
+    "aodHex": 2143350,
+    "styleKey": "solid",
+    "styleName": "Solid",
+    "normalSolid": true,
+    "aodSolid": true,
+    "title": "Mint: Solid"
+  },
+  {
+    "comboKey": "mint_outline",
+    "colorKey": "mint",
+    "colorName": "Mint",
+    "normalHex": 3080102,
+    "aodHex": 2143350,
+    "styleKey": "outline",
+    "styleName": "Outline",
+    "normalSolid": false,
+    "aodSolid": false,
+    "title": "Mint: Outline"
+  },
+  {
+    "comboKey": "mint_on_solid_off_outline",
+    "colorKey": "mint",
+    "colorName": "Mint",
+    "normalHex": 3080102,
+    "aodHex": 2143350,
+    "styleKey": "on_solid_off_outline",
+    "styleName": "Sol/Out",
+    "normalSolid": true,
+    "aodSolid": false,
+    "title": "Mint: Sol/Out"
+  },
+  {
+    "comboKey": "mint_on_outline_off_solid",
+    "colorKey": "mint",
+    "colorName": "Mint",
+    "normalHex": 3080102,
+    "aodHex": 2143350,
+    "styleKey": "on_outline_off_solid",
+    "styleName": "Out/Sol",
+    "normalSolid": false,
+    "aodSolid": true,
+    "title": "Mint: Out/Sol"
+  },
+  {
+    "comboKey": "cyan_solid",
+    "colorKey": "cyan",
+    "colorName": "Cyan",
+    "normalHex": 2742783,
+    "aodHex": 1874100,
+    "styleKey": "solid",
+    "styleName": "Solid",
+    "normalSolid": true,
+    "aodSolid": true,
+    "title": "Cyan: Solid"
+  },
+  {
+    "comboKey": "cyan_outline",
+    "colorKey": "cyan",
+    "colorName": "Cyan",
+    "normalHex": 2742783,
+    "aodHex": 1874100,
+    "styleKey": "outline",
+    "styleName": "Outline",
+    "normalSolid": false,
+    "aodSolid": false,
+    "title": "Cyan: Outline"
+  },
+  {
+    "comboKey": "cyan_on_solid_off_outline",
+    "colorKey": "cyan",
+    "colorName": "Cyan",
+    "normalHex": 2742783,
+    "aodHex": 1874100,
+    "styleKey": "on_solid_off_outline",
+    "styleName": "Sol/Out",
+    "normalSolid": true,
+    "aodSolid": false,
+    "title": "Cyan: Sol/Out"
+  },
+  {
+    "comboKey": "cyan_on_outline_off_solid",
+    "colorKey": "cyan",
+    "colorName": "Cyan",
+    "normalHex": 2742783,
+    "aodHex": 1874100,
+    "styleKey": "on_outline_off_solid",
+    "styleName": "Out/Sol",
+    "normalSolid": false,
+    "aodSolid": true,
+    "title": "Cyan: Out/Sol"
+  },
+  {
+    "comboKey": "blue_solid",
+    "colorKey": "blue",
+    "colorName": "Blue",
+    "normalHex": 1609983,
+    "aodHex": 1337790,
+    "styleKey": "solid",
+    "styleName": "Solid",
+    "normalSolid": true,
+    "aodSolid": true,
+    "title": "Blue: Solid"
+  },
+  {
+    "comboKey": "blue_outline",
+    "colorKey": "blue",
+    "colorName": "Blue",
+    "normalHex": 1609983,
+    "aodHex": 1337790,
+    "styleKey": "outline",
+    "styleName": "Outline",
+    "normalSolid": false,
+    "aodSolid": false,
+    "title": "Blue: Outline"
+  },
+  {
+    "comboKey": "blue_on_solid_off_outline",
+    "colorKey": "blue",
+    "colorName": "Blue",
+    "normalHex": 1609983,
+    "aodHex": 1337790,
+    "styleKey": "on_solid_off_outline",
+    "styleName": "Sol/Out",
+    "normalSolid": true,
+    "aodSolid": false,
+    "title": "Blue: Sol/Out"
+  },
+  {
+    "comboKey": "blue_on_outline_off_solid",
+    "colorKey": "blue",
+    "colorName": "Blue",
+    "normalHex": 1609983,
+    "aodHex": 1337790,
+    "styleKey": "on_outline_off_solid",
+    "styleName": "Out/Sol",
+    "normalSolid": false,
+    "aodSolid": true,
+    "title": "Blue: Out/Sol"
+  },
+  {
+    "comboKey": "orange_solid",
+    "colorKey": "orange",
+    "colorName": "Orange",
+    "normalHex": 16743960,
+    "aodHex": 12147218,
+    "styleKey": "solid",
+    "styleName": "Solid",
+    "normalSolid": true,
+    "aodSolid": true,
+    "title": "Orange: Solid"
+  },
+  {
+    "comboKey": "orange_outline",
+    "colorKey": "orange",
+    "colorName": "Orange",
+    "normalHex": 16743960,
+    "aodHex": 12147218,
+    "styleKey": "outline",
+    "styleName": "Outline",
+    "normalSolid": false,
+    "aodSolid": false,
+    "title": "Orange: Outline"
+  },
+  {
+    "comboKey": "orange_on_solid_off_outline",
+    "colorKey": "orange",
+    "colorName": "Orange",
+    "normalHex": 16743960,
+    "aodHex": 12147218,
+    "styleKey": "on_solid_off_outline",
+    "styleName": "Sol/Out",
+    "normalSolid": true,
+    "aodSolid": false,
+    "title": "Orange: Sol/Out"
+  },
+  {
+    "comboKey": "orange_on_outline_off_solid",
+    "colorKey": "orange",
+    "colorName": "Orange",
+    "normalHex": 16743960,
+    "aodHex": 12147218,
+    "styleKey": "on_outline_off_solid",
+    "styleName": "Out/Sol",
+    "normalSolid": false,
+    "aodSolid": true,
+    "title": "Orange: Out/Sol"
+  },
+  {
+    "comboKey": "amber_solid",
+    "colorKey": "amber",
+    "colorName": "Amber",
+    "normalHex": 16097816,
+    "aodHex": 11498258,
+    "styleKey": "solid",
+    "styleName": "Solid",
+    "normalSolid": true,
+    "aodSolid": true,
+    "title": "Amber: Solid"
+  },
+  {
+    "comboKey": "amber_outline",
+    "colorKey": "amber",
+    "colorName": "Amber",
+    "normalHex": 16097816,
+    "aodHex": 11498258,
+    "styleKey": "outline",
+    "styleName": "Outline",
+    "normalSolid": false,
+    "aodSolid": false,
+    "title": "Amber: Outline"
+  },
+  {
+    "comboKey": "amber_on_solid_off_outline",
+    "colorKey": "amber",
+    "colorName": "Amber",
+    "normalHex": 16097816,
+    "aodHex": 11498258,
+    "styleKey": "on_solid_off_outline",
+    "styleName": "Sol/Out",
+    "normalSolid": true,
+    "aodSolid": false,
+    "title": "Amber: Sol/Out"
+  },
+  {
+    "comboKey": "amber_on_outline_off_solid",
+    "colorKey": "amber",
+    "colorName": "Amber",
+    "normalHex": 16097816,
+    "aodHex": 11498258,
+    "styleKey": "on_outline_off_solid",
+    "styleName": "Out/Sol",
+    "normalSolid": false,
+    "aodSolid": true,
+    "title": "Amber: Out/Sol"
+  },
+  {
+    "comboKey": "red_solid",
+    "colorKey": "red",
+    "colorName": "Red",
+    "normalHex": 16731482,
+    "aodHex": 12138305,
+    "styleKey": "solid",
+    "styleName": "Solid",
+    "normalSolid": true,
+    "aodSolid": true,
+    "title": "Red: Solid"
+  },
+  {
+    "comboKey": "red_outline",
+    "colorKey": "red",
+    "colorName": "Red",
+    "normalHex": 16731482,
+    "aodHex": 12138305,
+    "styleKey": "outline",
+    "styleName": "Outline",
+    "normalSolid": false,
+    "aodSolid": false,
+    "title": "Red: Outline"
+  },
+  {
+    "comboKey": "red_on_solid_off_outline",
+    "colorKey": "red",
+    "colorName": "Red",
+    "normalHex": 16731482,
+    "aodHex": 12138305,
+    "styleKey": "on_solid_off_outline",
+    "styleName": "Sol/Out",
+    "normalSolid": true,
+    "aodSolid": false,
+    "title": "Red: Sol/Out"
+  },
+  {
+    "comboKey": "red_on_outline_off_solid",
+    "colorKey": "red",
+    "colorName": "Red",
+    "normalHex": 16731482,
+    "aodHex": 12138305,
+    "styleKey": "on_outline_off_solid",
+    "styleName": "Out/Sol",
+    "normalSolid": false,
+    "aodSolid": true,
+    "title": "Red: Out/Sol"
+  }
+]
+export const DATA_FIELDS = [
+  {
+    "key": "hrv",
+    "label": "HRV",
+    "sample": "66"
+  },
+  {
+    "key": "rhr",
+    "label": "RHR",
+    "sample": "44"
+  },
+  {
+    "key": "bio",
+    "label": "BIO",
+    "sample": "55"
+  },
+  {
+    "key": "pai",
+    "label": "PAI",
+    "sample": "84"
+  },
+  {
+    "key": "steps",
+    "label": "STP",
+    "sample": "8420"
+  },
+  {
+    "key": "cal",
+    "label": "CAL",
+    "sample": "420"
+  },
+  {
+    "key": "dist",
+    "label": "KM",
+    "sample": "5.2"
+  },
+  {
+    "key": "spo2",
+    "label": "SPO2",
+    "sample": "98%"
+  },
+  {
+    "key": "alti",
+    "label": "ALT",
+    "sample": "120"
+  },
+  {
+    "key": "batt",
+    "label": "BAT",
+    "sample": "64%"
+  }
+]

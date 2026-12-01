@@ -5,8 +5,8 @@
     "appName": "TR3X Tactical",
     "appType": "watchface",
     "version": {
-      "code": 1,
-      "name": "1.0.0"
+      "code": 2,
+      "name": "1.0.1"
     },
     "icon": "icon.png",
     "vender": "apopo",
@@ -38,16 +38,144 @@
       },
       "platforms": [
         {
+          "name": "Cheetah",
+          "deviceSource": 8126720
+        },
+        {
+          "name": "CheetahW",
+          "deviceSource": 8126721
+        },
+        {
+          "name": "Dublin",
+          "deviceSource": 11141376
+        },
+        {
+          "name": "DublinTi",
+          "deviceSource": 11145472
+        },
+        {
+          "name": "DublinTiW",
+          "deviceSource": 11145475
+        },
+        {
+          "name": "DublinTiWN",
+          "deviceSource": 11145473
+        },
+        {
+          "name": "DublinW",
+          "deviceSource": 11141379
+        },
+        {
+          "name": "DublinWN",
+          "deviceSource": 11141377
+        },
+        {
+          "name": "GenevaW",
+          "deviceSource": 10813699
+        },
+        {
+          "name": "GenevaWN",
+          "deviceSource": 10813697
+        },
+        {
+          "name": "KentahW",
+          "deviceSource": 8126727
+        },
+        {
+          "name": "Lyon",
+          "deviceSource": 9568512
+        },
+        {
+          "name": "LyonW",
+          "deviceSource": 9568515
+        },
+        {
+          "name": "LyonWN",
+          "deviceSource": 9568513
+        },
+        {
+          "name": "Makalu",
+          "deviceSource": 10879232
+        },
+        {
+          "name": "MakaluW",
+          "deviceSource": 10879235
+        },
+        {
+          "name": "MakaluWN",
+          "deviceSource": 10879233
+        },
+        {
+          "name": "Matterhorn",
+          "deviceSource": 8716544
+        },
+        {
+          "name": "MatterhornW",
+          "deviceSource": 8716547
+        },
+        {
+          "name": "MatterhornWN",
+          "deviceSource": 8716545
+        },
+        {
+          "name": "Monaco",
+          "deviceSource": 8519936
+        },
+        {
+          "name": "MonacoW",
+          "deviceSource": 8519939
+        },
+        {
+          "name": "MonacoWN",
+          "deviceSource": 8519937
+        },
+        {
+          "name": "Munich3S",
+          "deviceSource": 9978112
+        },
+        {
+          "name": "MunichWN3S",
+          "deviceSource": 9978113
+        },
+        {
+          "name": "Oslo",
+          "deviceSource": 11075840
+        },
+        {
+          "name": "Oslo3S",
+          "deviceSource": 11092224
+        },
+        {
+          "name": "OsloWN",
+          "deviceSource": 11075841
+        },
+        {
+          "name": "OsloWN3S",
+          "deviceSource": 11092225
+        },
+        {
           "name": "Rocky",
           "deviceSource": 10551552
+        },
+        {
+          "name": "RockyW",
+          "deviceSource": 10551555
         },
         {
           "name": "RockyWN",
           "deviceSource": 10551553
         },
         {
-          "name": "RockyW",
-          "deviceSource": 10551555
+          "name": "Warsaw",
+          "deviceSource": 10486016
+        },
+        {
+          "name": "WarsawW",
+          "deviceSource": 10486019
+        },
+        {
+          "name": "WarsawWN",
+          "deviceSource": 10486017
         }
       ],
       "designWidth": 480
