@@ -51,6 +51,21 @@ Zepp OS powers Amazfit wearable devices through a lightweight JavaScript runtime
   export const PROP = ui.prop || (typeof hmUI !== 'undefined' ? hmUI.prop : {})
   export const SL = ui.show_level || (typeof hmUI !== 'undefined' ? hmUI.show_level : {})
   ```
+* **Language Detection in Watchfaces (Never `import '@zos/settings'`)**:
+  Importing `@zos/settings` inside a watchface compiles locally with `zeus build`, but causes Zepp's cloud preview packer (`zeus preview` → `getting package...`) to fail with **HTTP 500**. Always read the system language via the global `hmSetting.getLanguage()` instead:
+  ```javascript
+  function getLocaleKey() {
+    try {
+      const code = typeof hmSetting !== 'undefined' && typeof hmSetting.getLanguage === 'function'
+        ? hmSetting.getLanguage()
+        : 2
+      if (code === 0) return 'sc' // zh-CN
+      if (code === 1) return 'tc' // zh-TW
+      if (code === 3) return 'es' // es-ES
+    } catch (_e) {}
+    return 'en' // default fallback
+  }
+  ```
 
 ---
 
@@ -493,7 +508,7 @@ WatchFace({
    * Use a **pure black (`#000000`) background** with no large background images or gradients, and **exclude seconds** (no second hand or digital seconds).
    * Keep time/hand position and scale consistent with normal mode to avoid visual jumping during transitions.
    * Use pure white (`#FFFFFF`) or high-lightness muted colors (at least one RGB channel $\ge 128$, or gray $> 153$) for legibility; hide non-essential complication cards, sparklines, and progress arcs.
-   * If using outlined digits to stay within the 10% OPR budget, keep stroke width **$\ge 2\text{px}$**; solid dimmed numerals are also acceptable as long as total OPR stays $\le 10\%$ and remains legible outdoors.
+   * If using outlined digits to stay within the 10% OPR budget, keep stroke width **$\ge 2\text{px}$** (e.g., `3.5 px` via `MinFilter` + `ImageChops.subtract`); for 7-segment clocks, slim segments (`thick_ratio ≈ 0.195`) at the same height and `y` as normal mode keep OPR around `6.5–9%` with zero transition jump. Solid large digits (`90–104 px`) routinely hit `11–14%` OPR at `88:88` — always measure actual OPR programmatically inside the circular area ($\pi r^2$) for **both `10:09` and worst-case `88:88`**.
 4. **Safe Area & System Reserved Space**:
    * On round displays, maintain at least a **2 px outer perimeter margin** inside the circular screen edge per Zepp's Safe Area specification.
    * Reserve space at **both the top and bottom** of round displays (e.g., upper system notification/status icons around `x: 240, y: 18..44` on `480×480`, plus bottom reserved space) to avoid overlapping system indicators or clipping.
@@ -552,10 +567,11 @@ zeus preview --select --target "Amazfit T-Rex 3 Pro (48mm),Amazfit T-Rex 3 Pro (
   * `▀` = top **WHITE**, bottom **BLACK**
   * `▄` = top **BLACK**, bottom **WHITE**
   When converting the terminal output to a PNG with Pillow:
-  1. Strip ANSI escape codes and filter lines containing only `█▀▄ `.
-  2. Decode each character with the inverted polarity above into a 2-row binary grid.
-  3. Trim the 1-module outer border printed by Zeus (including any half-block top/bottom bar) and pad with a clean 4-module pure white (`255`) quiet zone on all sides.
-  4. **Always visually inspect** the saved PNG (`read_file`) to confirm black finder squares on a clean white background with no stray bars.
+  1. On Windows, invoke `zeus preview` directly in **PowerShell (`pwsh`)** and capture UTF-8 output (`zeus preview ... 2>&1 | Out-String | Set-Content -Encoding utf8`) — avoid running `zeus preview` via `cmd.exe` or Python `subprocess.run(..., shell=True)`, which can trigger HTTP 500 during `getting package...`.
+  2. Strip ANSI escape codes and filter lines containing only `█▀▄ `.
+  3. Decode each character with the inverted polarity above into a 2-row binary grid.
+  4. Trim **both all-white (`255`) and all-black (`0`)** outer border rows/columns printed by Zeus (Zeus's leading `▄▄▄...` half-block line decodes to a stray solid black top bar if you only trim white rows), then pad with a clean 4-module pure white (`255`) quiet zone on all sides.
+  5. **Always visually inspect** the saved PNG (`read_file`) to confirm black finder squares on a clean white background with no stray bars.
 
 ### 8.4 Enabling Developer Mode on the Zepp App
 1. Open the **Zepp App** on your smartphone.
@@ -585,6 +601,7 @@ zeus preview --select --target "Amazfit T-Rex 3 Pro (48mm),Amazfit T-Rex 3 Pro (
 | **Swapped `W.IMG` sprite clips on the right (e.g. `NOV` → `NO\`)** | `W.IMG` created without explicit `w, h` locks its width to the initial PNG | Initialize dynamic `W.IMG` widgets with generous `w, h` and always update via `setProperty(prop.MORE, { x, y, w, h, src })`. |
 | **Multi-resolution sprite clipping / 1 px kerning seams** | `@zeppos/zpm` auto-resizes PNGs with `Math.floor` while `px()` uses `Math.ceil` and `GLYPH_METRICS` stays unscaled | Generate native assets per width (`assets/r466/`, `assets/r454/`), export width-specific `GLYPH_METRICS`, and set `designWidth === targetWidth`. |
 | **Blurry watchface picker thumbnail** | `icon.png` is smaller than the target's `previewSize` (e.g. `100×100` upscaled to `324×324`) | Generate `icon.png` at **`324×324` or `480×480`** so `zpm` only downscales when needed. |
+| **`zeus preview` fails with HTTP 500 during `getting package...`** | Watchface imports `@zos/settings`, or `zeus preview` was launched via `cmd.exe` / Python `subprocess.run(..., shell=True)` on Windows | Remove `@zos/settings` and use global `hmSetting.getLanguage()`. On Windows, invoke `zeus preview` directly in PowerShell (`pwsh`). |
 
 ---
 
@@ -593,7 +610,7 @@ zeus preview --select --target "Amazfit T-Rex 3 Pro (48mm),Amazfit T-Rex 3 Pro (
 Use this checklist as a release gate before marking a `.zab` package as ready for Zepp Store submission (distinct from the diagnostic table in §9):
 
 * **Languages & Labels**: Support English, Simplified Chinese, and Traditional Chinese with a clean fallback to **English** for unsupported languages (no missing strings or mixed languages). Test every declared language across UI labels, text baked into PNGs, editable options, and previews. For custom `WATCHFACE_EDIT_GROUP` options, verify `title_en`, `title_sc`, and `title_tc`. Avoid ambiguous abbreviations like `BIO` — name the actual metric clearly *(reviewer criterion from TR3X Tactical rejection; apply wherever relevant)*.
-* **Weather** *(reviewer criterion from TR3X Tactical rejection; apply when the watchface displays weather)*: Test day, night, and no-data states. Separate the night indicator from the weather condition icon and include localized text describing the weather condition.
+* **Weather** *(reviewer criterion from TR3X Tactical rejection; apply when the watchface displays weather)*: Test day, night, and no-data states. Include localized text describing the weather condition (`CLEAR`, `CLOUDY`, `RAIN`, etc.) and avoid showing a moon/night badge alongside a daytime sun icon in `10:09` previews. In shallow horizontal LCD capsules, keep temperature vertically centered on one side and stack the smaller weather icon + condition text on the other to avoid crowding.
 * **Round Screen, Safe Area & Typography**: Confirm the exact resolution of the target device model and keep background assets $\le$ native screen resolution. Verify the **2 px circular perimeter margin**, at least **2 px separation** between adjacent elements, and both **top and bottom** reserved zones. Keep key readable text $\ge 22\text{px}$ and strokes $\ge 1\text{px}$. Test the widest time strings (12h with AM/PM and 24h), lower heart-rate/trend curves, longest localized labels, max-width values (`100%` battery, 5-digit steps, 3-digit HR, negative temperatures), no-data states (`--`), and system status ON/OFF states (BT, DND, alarm, lock) if shown. For analog/hybrid hands, ensure pointer PNGs have an **odd width**.
 * **AOD (Screen-Off Mode)**: Verify OPR is **$\le 10\%$**, background is **pure black (`#000000`)**, **no seconds** are displayed, colors meet legibility thresholds (at least one RGB channel $\ge 128$ or gray $> 153$), outlined strokes (if used) are $\ge 2\text{px}$, and time/hands do not jump visually when transitioning from normal mode.
 * **Background Transparency** *(reviewer criterion from TR3X Tactical rejection; apply when packaging round backgrounds)*: Inspect the alpha channel of the final packaged background PNG. Areas outside the circular display and unused regions must be transparent — opaque black (`#000000` with alpha 255) does not count as transparent.
