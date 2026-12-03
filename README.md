@@ -4,11 +4,11 @@ Custom Zepp OS watchfaces for **480×480 round Amazfit smartwatches** (Zepp OS 3
 
 | Watchface | Folder | Version |
 |---|---|---|
-| [TR3X Tactical](#tr3x-tactical) | [`wf-tactical-amber`](wf-tactical-amber) | 1.0.1 |
-| [TR3X Minimal](#tr3x-minimal) | [`wf-minimal-grid`](wf-minimal-grid) | 1.0.1 |
-| [TR3X Lavender](#tr3x-lavender) | [`wf-dual-lavender`](wf-dual-lavender) | 2.0.1 |
-| [TR3X World Timer](#tr3x-world-timer) | [`wf-world-timer`](wf-world-timer) | 1.5.1 |
-| [TR3X Illuminator](#tr3x-illuminator) | [`wf-illuminator`](wf-illuminator) | 1.0.2 |
+| [TR3X Tactical](#tr3x-tactical) | [`wf-tactical-amber`](wf-tactical-amber) | 1.0.2 |
+| [TR3X Minimal](#tr3x-minimal) | [`wf-minimal-grid`](wf-minimal-grid) | 1.0.2 |
+| [TR3X Lavender](#tr3x-lavender) | [`wf-dual-lavender`](wf-dual-lavender) | 2.0.2 |
+| [TR3X World Timer](#tr3x-world-timer) | [`wf-world-timer`](wf-world-timer) | 1.5.2 |
+| [TR3X Illuminator](#tr3x-illuminator) | [`wf-illuminator`](wf-illuminator) | 1.0.3 |
 
 ## How to install (QR)
 
@@ -17,7 +17,7 @@ Custom Zepp OS watchfaces for **480×480 round Amazfit smartwatches** (Zepp OS 3
 3. Scan the QR of the watchface you want.
 
 > [!NOTE]
-> These are Zepp **multi-device preview QR codes**, and they expire about 7 days after they're generated. All QRs below were refreshed on **2026-12-01** and are valid until **2026-12-08** across all 13 supported `480×480` round models. If a QR has expired, open an issue or build the face yourself (see [Build from source](#build-from-source)). TR3X Tactical has also been submitted to the Zepp store.
+> These are Zepp **multi-device preview QR codes**, and they expire about 7 days after they're generated. All QRs below were refreshed on **2026-12-03** and are valid until **2026-12-10** across all 13 supported `480×480` round models. If a QR has expired, open an issue or build the face yourself (see [Build from source](#build-from-source)). TR3X Tactical has also been submitted to the Zepp store.
 
 ---
 
@@ -37,28 +37,28 @@ Clean perimeter, rounded battery capsule, geometric rounded digits and an open 2
 
 ## TR3X Lavender
 
-Thin side arcs for steps (left) and calories (right), battery capsule, date, and two rounded pills. The left pill (HRV | RHR) uses the theme color and the right pill (BIO | PAI) uses the minutes color.
-**Customizable on the watch:** theme + left pill color, minutes + right pill color.
+Thin side arcs for steps (left) and calories (right), battery capsule, date, weather with condition text & night status, and two rounded pills. The left pill (HRV | RHR) uses the theme color and the right pill (ENERGY | PAI) uses the minutes color.
+**Customizable on the watch:** theme + left pill color, minutes + right pill color, clock solid/outline styles, and 4 biometric data slots.
 
 <img src="docs/lavender_preview.png" width="320" alt="TR3X Lavender preview"> <img src="docs/lavender_qr.png" width="260" alt="TR3X Lavender install QR">
 
 ## TR3X World Timer
 
-Retro Casio World Timer olive-LCD dashboard with a 3-tier sculpted pebbled resin bezel, machined 3D Phillips screws, dual-lit metallic SDF cavity rims, curved 3D metallic title, weather capsule, 12-segment circular ring gauge, 7-segment progress bar, 4 biometric slots (`HRV | RHR | BIO | PAI`), compact bottom metric pill, and clean white 7-segment AOD.
+Retro olive-LCD dashboard with a 3-tier sculpted pebbled resin bezel, machined 3D Phillips screws, dual-lit metallic SDF cavity rims, curved 3D metallic title, weather capsule with condition text & night status, 12-segment circular ring gauge, 7-segment progress bar, 4 biometric slots (`HRV | RHR | ENERGY | PAI`), compact bottom metric pill, and low-OPR white 7-segment AOD.
 - **Supported devices (`480×480` round, Zepp OS 3.6+):** Amazfit T-Rex 3 Pro (48mm), T-Rex Ultra 2, T-Rex 3, Balance, Balance 2, Balance 2 XT, Balance 3, Balance 3 Ti, Balance Ultra, Cheetah Pro, Cheetah Pro Kelvin Kiptum, Cheetah 2 Ultra, Active Max.
-- **QR valid until:** **2026-12-08**
+- **QR valid until:** **2026-12-10**
 - **Customizable on the watch (7 widgets):**
-  - 12-segment circular ring gauge (`BATT`, `BIO`, `PASOS`, `KCAL`, `PAI`, `DIST`, `SPO2`, `FC`)
+  - 12-segment circular ring gauge (`BATT`, `ENERGY`, `STEPS`, `KCAL`, `PAI`, `DIST`, `SPO2`, `HR`)
   - 7-segment progress bar (`STEPS`, `KCAL`, `PAI`, `DIST`, `SPO2`, `BATT`)
-  - 4 biometric data slots (`HRV`, `RHR`, `BIO`, `PAI`, `STP`, `CAL`, `KM`, `SPO2`, `ALT`, `BAT`)
-  - Bottom metric pill with dynamic icon, unit & tap shortcut (`FC`, `PASOS`, `KCAL`, `DIST`, `PAI`, `BIO`, `HRV`, `RHR`, `SPO2`, `ALT`, `BAT`)
+  - 4 biometric data slots (`HRV`, `RHR`, `ENERGY`, `PAI`, `STEPS`, `KCAL`, `KM`, `SPO2`, `ALT`, `BATT`)
+  - Bottom metric pill with dynamic icon, unit & tap shortcut (`HR`, `STEPS`, `KCAL`, `DIST`, `PAI`, `ENERGY`, `HRV`, `RHR`, `SPO2`, `ALT`, `BATT`)
 
 <img src="docs/world_timer_preview.png" width="460" alt="TR3X World Timer preview"> <img src="docs/world_timer_qr.png" width="240" alt="TR3X World Timer install QR">
 
 ## TR3X Illuminator
 
-Classic Casio AE-1000W Illuminator round layout with ribbed dark faceplate, upper-left weather trapezoid, 2×2 customizable biometric LCD grid, circular 12-segment battery radar dial, sweeping curved lower LCD with 7-segment clock, live heart rate, bold Spanish date (`SAB | 28 NOV`), and white 7-segment AOD.
-**Customizable on the watch:** 4 biometric data slots in the 2×2 grid (`HRV`, `RHR`, `BIO`, `PAI`, `STP`, `CAL`, `KM`, `SPO2`, `ALT`, `BAT`).
+Classic retro digital round layout with ribbed dark faceplate, upper-left weather trapezoid (icon + temperature + night badge + condition text), 2×2 customizable biometric LCD grid, circular 12-segment battery radar dial, sweeping curved lower LCD with 7-segment clock, live heart rate, bold date (`SAT | 28 NOV`), and low-OPR white 7-segment AOD.
+**Customizable on the watch:** 4 biometric data slots in the 2×2 grid (`HRV`, `RHR`, `ENERGY`, `PAI`, `STEPS`, `KCAL`, `KM`, `SPO2`, `ALT`, `BATT`).
 
 <img src="docs/illuminator_preview.png" width="460" alt="TR3X Illuminator preview"> <img src="docs/illuminator_qr.png" width="240" alt="TR3X Illuminator install QR">
 

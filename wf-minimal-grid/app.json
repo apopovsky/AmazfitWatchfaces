@@ -5,18 +5,16 @@
     "appName": "TR3X Minimal",
     "appType": "watchface",
     "version": {
-      "code": 2,
-      "name": "1.0.1"
+      "code": 3,
+      "name": "1.0.2"
     },
     "icon": "icon.png",
     "vender": "apopo",
-    "description": "Minimalist 2x2 grid dashboard watchface for Amazfit T-Rex 3 Pro 48mm with top battery pill, ultra-rounded geometric digits, open crosshair biometric grid, customizable accent colors, HRV, RHR, BioCharge, PAI, weather, and live HR trend."
+    "description": "Minimalist 2x2 grid dashboard watchface for 480x480 round Amazfit watches with top battery pill, ultra-rounded geometric digits, open crosshair biometric grid, customizable accent colors, HRV, RHR, Energy (BioCharge), PAI, weather with condition text and night status, and live HR trend."
   },
   "permissions": [
     "data:user.hd.pai",
-    "data:user.hd.heart_rate",
-    "data:user.hd.calorie",
-    "data:user.hd.step"
+    "data:user.hd.heart_rate"
   ],
   "runtime": {
     "apiVersion": {
@@ -185,9 +183,15 @@
     "en-US": {
       "appName": "TR3X Minimal"
     },
+    "zh-CN": {
+      "appName": "TR3X Minimal"
+    },
+    "zh-TW": {
+      "appName": "TR3X Minimal"
+    },
     "es-ES": {
       "appName": "TR3X Minimal"
     }
   },
-  "defaultLanguage": "es-ES"
+  "defaultLanguage": "en-US"
 }

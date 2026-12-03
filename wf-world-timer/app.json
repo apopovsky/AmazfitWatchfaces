@@ -5,12 +5,12 @@
     "appName": "TR3X World Timer",
     "appType": "watchface",
     "version": {
-      "code": 9,
-      "name": "1.5.1"
+      "code": 10,
+      "name": "1.5.2"
     },
     "icon": "icon.png",
     "vender": "apopo",
-    "description": "TR3X World Timer retro Casio LCD watchface for 480x480 round Amazfit watches (T-Rex 3 / 3 Pro 48mm / Ultra 2, Balance series, Cheetah Pro / 2 Ultra, Active Max) with 7 customizable widgets plus clean white 7-segment AOD."
+    "description": "TR3X World Timer retro digital LCD watchface for 480x480 round Amazfit watches (T-Rex 3 / 3 Pro 48mm / Ultra 2, Balance series, Cheetah Pro / 2 Ultra, Active Max) with 7 customizable widgets, weather condition text and night status, plus clean white 7-segment AOD."
   },
   "permissions": [
     "data:user.hd.pai",
@@ -187,9 +187,15 @@
     "en-US": {
       "appName": "TR3X World Timer"
     },
+    "zh-CN": {
+      "appName": "TR3X World Timer"
+    },
+    "zh-TW": {
+      "appName": "TR3X World Timer"
+    },
     "es-ES": {
       "appName": "TR3X World Timer"
     }
   },
-  "defaultLanguage": "es-ES"
+  "defaultLanguage": "en-US"
 }

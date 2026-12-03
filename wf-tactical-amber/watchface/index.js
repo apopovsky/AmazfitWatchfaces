@@ -13,33 +13,86 @@ const EDIT_SECONDARY_ID = 102
 const PRIMARY_TYPE_BASE = 100100
 const SECONDARY_TYPE_BASE = 100200
 
+const DAYS_EN = ['', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
+const MONTHS_EN = ['', 'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
 const DAYS_ES = ['', 'LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB', 'DOM']
 const MONTHS_ES = ['', 'ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC']
+const DAYS_SC = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日']
+const MONTHS_SC = ['', '1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
+const DAYS_TC = ['', '週一', '週二', '週三', '週四', '週五', '週六', '週日']
+const MONTHS_TC = ['', '1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
+
+const WEATHER_TEXT_EN = [
+  'CLOUDY', 'SHOWER', 'SNOW', 'CLEAR', 'OVERCAST',
+  'L.RAIN', 'L.SNOW', 'RAIN', 'SNOW', 'H.SNOW',
+  'H.RAIN', 'SAND', 'SLEET', 'FOG', 'HAZE',
+  'STORM', 'BLIZZARD', 'DUST', 'RAIN', 'HAIL',
+  'STORM', 'STORM', 'SAND', 'SAND', 'STORM',
+  'CLOUDY', 'CLOUDY', 'RAIN', 'CLEAR',
+]
+const WEATHER_TEXT_ES = [
+  'NUBLADO', 'CHUBASCO', 'NIEVE', 'DESPEJADO', 'CUBIERTO',
+  'LLOVIZNA', 'NIEVE', 'LLUVIA', 'NIEVE', 'NEVADA',
+  'LLUVIA', 'ARENA', 'AGUANIEVE', 'NIEBLA', 'BRUMA',
+  'TORMENTA', 'VENTISCA', 'POLVO', 'LLUVIA', 'GRANIZO',
+  'TORMENTA', 'TORMENTA', 'ARENA', 'ARENA', 'TORMENTA',
+  'NUBLADO', 'NUBLADO', 'LLUVIA', 'DESPEJADO',
+]
+const WEATHER_TEXT_SC = [
+  '多云', '阵雨', '阵雪', '晴', '阴',
+  '小雨', '小雪', '中雨', '中雪', '大雪',
+  '大雨', '沙尘暴', '雨夹雪', '雾', '霾',
+  '雷阵雨', '暴雪', '浮尘', '暴雨', '冰雹',
+  '雷阵雨', '大暴雨', '扬沙', '强沙尘', '暴雨',
+  '多云', '多云', '雨', '晴',
+]
+const WEATHER_TEXT_TC = [
+  '多雲', '陣雨', '陣雪', '晴', '陰',
+  '小雨', '小雪', '中雨', '中雪', '大雪',
+  '大雨', '沙塵暴', '雨夾雪', '霧', '霾',
+  '雷陣雨', '暴雪', '浮塵', '暴雨', '冰雹',
+  '雷陣雨', '大暴雨', '揚沙', '強沙塵', '暴雨',
+  '多雲', '多雲', '雨', '晴',
+]
 
 const DATA_FONT_CREAM = Array.from({ length: 10 }, (_, i) => `data/cream/${i}.png`)
 const DATA_FONT_TOP = Array.from({ length: 10 }, (_, i) => `data/top/${i}.png`)
 const WEATHER_IMAGES = Array.from({ length: 29 }, (_, i) => `icons/weather/${i}.png`)
 
 const CREAM_HEX = 0xFFF3D6
+const SUB_CREAM_HEX = 0xD2C8B2
 const HEART_COLOR = 0xFF435A
 
-const SPARK_BOX = { x: 162, y: 406, w: 156, h: 18 }
+const SPARK_BOX = { x: 175, y: 392, w: 130, h: 18 }
 const FALLBACK_SPARK_REL = [
   { x: 0, y: 12 },
-  { x: 12, y: 7 },
-  { x: 24, y: 11 },
-  { x: 36, y: 4 },
-  { x: 48, y: 10 },
-  { x: 60, y: 7 },
-  { x: 72, y: 13 },
-  { x: 84, y: 11 },
-  { x: 96, y: 5 },
-  { x: 108, y: 12 },
-  { x: 120, y: 8 },
-  { x: 132, y: 4 },
-  { x: 144, y: 9 },
-  { x: 156, y: 10 },
+  { x: 10, y: 7 },
+  { x: 20, y: 11 },
+  { x: 30, y: 4 },
+  { x: 40, y: 10 },
+  { x: 50, y: 7 },
+  { x: 60, y: 13 },
+  { x: 70, y: 11 },
+  { x: 80, y: 5 },
+  { x: 90, y: 12 },
+  { x: 100, y: 8 },
+  { x: 110, y: 4 },
+  { x: 120, y: 9 },
+  { x: 130, y: 10 },
 ]
+
+function getLocaleKey() {
+  try {
+    const code =
+      typeof hmSetting !== 'undefined' && typeof hmSetting.getLanguage === 'function'
+        ? hmSetting.getLanguage()
+        : 2
+    if (code === 0) return 'sc'
+    if (code === 1) return 'tc'
+    if (code === 3) return 'es'
+  } catch (_e) {}
+  return 'en'
+}
 
 function resolveDataType(key) {
   if (ui.data_type && ui.data_type[key] !== undefined) {
@@ -49,6 +102,14 @@ function resolveDataType(key) {
     return hmUI.data_type[key]
   }
   return undefined
+}
+
+function safeCreateSensor(Ctor) {
+  try {
+    return Ctor ? new Ctor() : null
+  } catch (_e) {
+    return null
+  }
 }
 
 function buildSparklinePoints(todayData, currentMinOfDay) {
@@ -118,10 +179,15 @@ WatchFace({
     const showAod = SL.ONLY_AOD
     const showEdit = SL.ONLY_EDIT
 
+    const lang = getLocaleKey()
+    const DAYS = lang === 'sc' ? DAYS_SC : lang === 'tc' ? DAYS_TC : lang === 'es' ? DAYS_ES : DAYS_EN
+    const MONTHS = lang === 'sc' ? MONTHS_SC : lang === 'tc' ? MONTHS_TC : lang === 'es' ? MONTHS_ES : MONTHS_EN
+    const WEATHER_TEXT = lang === 'sc' ? WEATHER_TEXT_SC : lang === 'tc' ? WEATHER_TEXT_TC : lang === 'es' ? WEATHER_TEXT_ES : WEATHER_TEXT_EN
+    const DEFAULT_CLEAR = lang === 'sc' || lang === 'tc' ? '晴' : lang === 'es' ? 'DESPEJADO' : 'CLEAR'
+    const ENERGY_LABEL = lang === 'sc' || lang === 'tc' ? '能量' : lang === 'es' ? 'ENERGÍA' : 'ENERGY'
+
     // 1. Editable Color Selectors (Bezel/Boxes Accent + Minute Digit Color)
     // IMPORTANT: Do NOT set show_level: showEdit on WATCHFACE_EDIT_GROUP!
-    // In Zepp OS firmware, setting show_level: ONLY_EDIT prevents getProperty(CURRENT_TYPE)
-    // from reading the persisted selection when build() runs in ONLY_NORMAL / ONLY_AOD.
     ui.createWidget(W.WATCHFACE_EDIT_MASK, {
       x: 0,
       y: 0,
@@ -143,15 +209,15 @@ WatchFace({
       optional_types: PALETTE.map((c, idx) => ({
         type: PRIMARY_TYPE_BASE + idx,
         preview: `editor/primary_${c.key}.png`,
-        title_en: `Tema: ${c.name}`,
-        title_sc: `Tema: ${c.name}`,
-        title_tc: `Tema: ${c.name}`,
+        title_en: `Theme: ${c.name}`,
+        title_sc: `主题: ${c.nameSc || c.name}`,
+        title_tc: `主題: ${c.nameTc || c.name}`,
       })),
       count: PALETTE.length,
       tips_BG: 'editor/tips.png',
-      tips_x: 18,
+      tips_x: 10,
       tips_y: 142,
-      tips_width: 120,
+      tips_width: 136,
       tips_margin: 4,
     })
 
@@ -168,14 +234,14 @@ WatchFace({
         type: SECONDARY_TYPE_BASE + idx,
         preview: `editor/secondary_${c.key}.png`,
         title_en: `Min: ${c.name}`,
-        title_sc: `Min: ${c.name}`,
-        title_tc: `Min: ${c.name}`,
+        title_sc: `分钟: ${c.nameSc || c.name}`,
+        title_tc: `分鐘: ${c.nameTc || c.name}`,
       })),
       count: PALETTE.length,
       tips_BG: 'editor/tips.png',
-      tips_x: 18,
+      tips_x: 10,
       tips_y: 142,
-      tips_width: 120,
+      tips_width: 136,
       tips_margin: 4,
     })
 
@@ -189,7 +255,7 @@ WatchFace({
 
     let { primary, secondary } = readTheme()
 
-    // 2. Tactical 60-Tick Bezel + Chamfered Boxes Background
+    // 2. Tactical 60-Tick Bezel + Chamfered Boxes Background (transparent RGBA)
     const bgWidget = ui.createWidget(W.IMG, {
       x: 0,
       y: 0,
@@ -240,14 +306,14 @@ WatchFace({
       show_level: showNormal,
     })
 
-    // 5. Weather Icon + Temperature | Spanish Date (DOM in accent, 08 NOV in cream)
+    // 5. Weather Condition Icon + Temp + Supplementary Condition Text | Unified Date
     const weatherDt = resolveDataType('WEATHER')
     if (weatherDt !== undefined) {
       ui.createWidget(W.IMG_LEVEL, {
-        x: 100,
-        y: 124,
-        w: 34,
-        h: 32,
+        x: 96,
+        y: 114,
+        w: 30,
+        h: 28,
         image_array: WEATHER_IMAGES,
         image_length: WEATHER_IMAGES.length,
         type: weatherDt,
@@ -257,10 +323,10 @@ WatchFace({
     const weatherCurDt = resolveDataType('WEATHER_CURRENT')
     if (weatherCurDt !== undefined) {
       ui.createWidget(W.TEXT_IMG, {
-        x: 138,
-        y: 124,
+        x: 128,
+        y: 114,
         w: 60,
-        h: 34,
+        h: 30,
         font_array: DATA_FONT_TOP,
         negative_image: 'data/top/minus.png',
         unit_en: 'data/top/degree.png',
@@ -274,35 +340,48 @@ WatchFace({
       })
     }
 
-    ui.createWidget(W.FILL_RECT, {
-      x: 202,
-      y: 125,
+    const weatherCondWidget = ui.createWidget(W.TEXT, {
+      x: 78,
+      y: 143,
+      w: 116,
+      h: 18,
+      text: DEFAULT_CLEAR,
+      color: SUB_CREAM_HEX,
+      text_size: 14,
+      align_h: ALIGN.CENTER_H,
+      align_v: ALIGN.CENTER_V,
+      show_level: showNormal,
+    })
+
+    const dividerWidget = ui.createWidget(W.FILL_RECT, {
+      x: 204,
+      y: 116,
       w: 2,
-      h: 28,
+      h: 42,
       color: primary.normalHex,
       show_level: showNormal,
     })
 
     const dateWidgetDayName = ui.createWidget(W.TEXT, {
       x: 218,
-      y: 120,
-      w: 72,
+      y: 118,
+      w: 66,
       h: 38,
-      text: 'DOM',
+      text: DAYS[7],
       color: primary.normalHex,
-      text_size: 27,
+      text_size: 26,
       align_h: ALIGN.LEFT,
       align_v: ALIGN.CENTER_V,
       show_level: showNormal,
     })
     const dateWidgetRest = ui.createWidget(W.TEXT, {
-      x: 292,
-      y: 120,
+      x: 284,
+      y: 118,
       w: 118,
       h: 38,
-      text: '08 NOV',
+      text: `08 ${MONTHS[11]}`,
       color: CREAM_HEX,
-      text_size: 27,
+      text_size: 26,
       align_h: ALIGN.LEFT,
       align_v: ALIGN.CENTER_V,
       show_level: showNormal,
@@ -310,22 +389,22 @@ WatchFace({
 
     const aodDateWidget = ui.createWidget(W.TEXT, {
       x: 90,
-      y: 280,
+      y: 290,
       w: 300,
-      h: 36,
-      text: 'DOM 08 NOV',
+      h: 34,
+      text: `${DAYS[7]} 08 ${MONTHS[11]}`,
       color: 0x9E9E9E,
-      text_size: 26,
+      text_size: 24,
       align_h: ALIGN.CENTER_H,
       align_v: ALIGN.CENTER_V,
       show_level: showAod,
     })
 
-    // 6. Optically Centered Tactical Digital Clock
+    // 6. Optically Centered Tactical Digital Clock (identical y=180 in Normal & AOD to avoid jump)
     const normalClockDigits = Array.from({ length: 5 }, () =>
       ui.createWidget(W.IMG, {
         x: 0,
-        y: 178,
+        y: 180,
         src: 'clock/cream/0.png',
         show_level: showNormal,
       }),
@@ -334,18 +413,18 @@ WatchFace({
     const aodClockDigits = Array.from({ length: 5 }, () =>
       ui.createWidget(W.IMG, {
         x: 0,
-        y: 156,
+        y: 180,
         src: 'clock_aod/cream/0.png',
         show_level: showAod,
       }),
     )
 
-    // 7. Two Chamfered Octagonal Boxes (HRV | RHR and BIO | PAI)
+    // 7. Two Chamfered Octagonal Boxes (HRV | RHR and ENERGY | PAI)
     const colCenters = [109, 191, 289, 371]
     const cardSpecs = [
       { label: 'HRV', dataKey: 'HRV' },
       { label: 'RHR', dataKey: 'RHR' },
-      { label: 'BIO', dataKey: 'BIO_CHARGE' },
+      { label: ENERGY_LABEL, dataKey: 'BIO_CHARGE' },
       { label: 'PAI', dataKey: 'PAI_WEEKLY' },
     ]
 
@@ -360,12 +439,12 @@ WatchFace({
       labelWidgets.push(
         ui.createWidget(W.TEXT, {
           x: boxX,
-          y: 299,
+          y: 289,
           w: boxW,
-          h: 22,
+          h: 20,
           text: spec.label,
           color: primary.normalHex,
-          text_size: 19,
+          text_size: 16,
           align_h: ALIGN.CENTER_H,
           align_v: ALIGN.CENTER_V,
           show_level: showNormal,
@@ -375,12 +454,12 @@ WatchFace({
       if (spec.dataKey === 'RHR') {
         rhrValueWidget = ui.createWidget(W.TEXT, {
           x: boxX,
-          y: 317,
+          y: 307,
           w: boxW,
           h: 34,
           text: '--',
           color: CREAM_HEX,
-          text_size: 31,
+          text_size: 30,
           align_h: ALIGN.CENTER_H,
           align_v: ALIGN.CENTER_V,
           show_level: showNormal,
@@ -390,9 +469,9 @@ WatchFace({
         if (dt !== undefined) {
           ui.createWidget(W.TEXT_IMG, {
             x: boxX,
-            y: 320,
+            y: 310,
             w: boxW,
-            h: 32,
+            h: 30,
             font_array: DATA_FONT_CREAM,
             invalid_image: 'data/cream/invalid.png',
             align_h: ALIGN.CENTER_H,
@@ -403,12 +482,12 @@ WatchFace({
         } else {
           ui.createWidget(W.TEXT, {
             x: boxX,
-            y: 317,
+            y: 307,
             w: boxW,
             h: 34,
             text: '--',
             color: CREAM_HEX,
-            text_size: 31,
+            text_size: 30,
             align_h: ALIGN.CENTER_H,
             align_v: ALIGN.CENTER_V,
             show_level: showNormal,
@@ -417,12 +496,12 @@ WatchFace({
       }
     })
 
-    // 8. Bottom Heart Rate + Sparkline
+    // 8. Bottom Heart Rate + Sparkline (within safe round-screen margins)
     ui.createWidget(W.IMG, {
-      x: 194,
-      y: 368,
-      w: 34,
-      h: 32,
+      x: 198,
+      y: 356,
+      w: 30,
+      h: 28,
       src: 'icons/heart.png',
       show_level: showNormal,
     })
@@ -431,9 +510,9 @@ WatchFace({
     if (hrDt !== undefined) {
       ui.createWidget(W.TEXT_IMG, {
         x: 236,
-        y: 366,
-        w: 88,
-        h: 34,
+        y: 354,
+        w: 84,
+        h: 32,
         font_array: DATA_FONT_CREAM,
         invalid_image: 'data/cream/invalid.png',
         align_h: ALIGN.LEFT,
@@ -467,7 +546,7 @@ WatchFace({
     if (hrDt !== undefined) {
       ui.createWidget(W.IMG_CLICK, {
         x: 170,
-        y: 362,
+        y: 350,
         w: 140,
         h: 48,
         src: '',
@@ -477,10 +556,10 @@ WatchFace({
     }
     if (weatherCurDt !== undefined) {
       ui.createWidget(W.IMG_CLICK, {
-        x: 96,
-        y: 120,
-        w: 104,
-        h: 40,
+        x: 78,
+        y: 112,
+        w: 118,
+        h: 50,
         src: '',
         type: weatherCurDt,
         show_level: showNormal,
@@ -491,6 +570,7 @@ WatchFace({
     const timeSensor = new sensor.Time()
     const batterySensor = new sensor.Battery()
     const heartSensor = new sensor.HeartRate()
+    const weatherSensor = safeCreateSensor(sensor.Weather)
 
     const layoutGlyphRow = (widgets, chars, folderPrefix, accentKey, metricSet, gapDigit, gapColon) => {
       let totalW = 0
@@ -523,6 +603,46 @@ WatchFace({
       }
     }
 
+    const updateWeatherMeta = () => {
+      try {
+        const hour = timeSensor.getHours()
+        const curMin = hour * 60 + timeSensor.getMinutes()
+        let isNight = hour < 6 || hour >= 19
+        let condText = DEFAULT_CLEAR
+
+        if (weatherSensor) {
+          const info =
+            typeof weatherSensor.getForecast === 'function'
+              ? weatherSensor.getForecast()
+              : typeof weatherSensor.getForecastWeather === 'function'
+                ? weatherSensor.getForecastWeather()
+                : null
+
+          const fcList = info && info.forecastData && info.forecastData.data
+          if (Array.isArray(fcList) && fcList.length > 0) {
+            const idx = fcList[0].index
+            if (typeof idx === 'number' && idx >= 0 && idx < WEATHER_TEXT.length) {
+              condText = WEATHER_TEXT[idx]
+              if (idx >= 26 && idx <= 28) isNight = true
+            }
+          }
+
+          const tideList = info && info.tideData && info.tideData.data
+          if (Array.isArray(tideList) && tideList.length > 0) {
+            const sr = tideList[0].sunrise
+            const ss = tideList[0].sunset
+            if (sr && ss && typeof sr.hour === 'number' && typeof ss.hour === 'number') {
+              const srMin = sr.hour * 60 + (sr.minute || 0)
+              const ssMin = ss.hour * 60 + (ss.minute || 0)
+              isNight = curMin < srMin || curMin >= ssMin
+            }
+          }
+        }
+
+        weatherCondWidget.setProperty(PROP.TEXT, condText)
+      } catch (_e) {}
+    }
+
     const updateTime = () => {
       const hourFmt = timeSensor.getHourFormat()
       const rawHour = timeSensor.getFormatHour()
@@ -538,14 +658,15 @@ WatchFace({
         minStr[1],
       ]
 
-      layoutGlyphRow(normalClockDigits, chars, 'clock', secondary.key, GLYPH_METRICS.normal, 8, 12)
-      layoutGlyphRow(aodClockDigits, chars, 'clock_aod', secondary.key, GLYPH_METRICS.aod, 8, 12)
+      layoutGlyphRow(normalClockDigits, chars, 'clock', secondary.key, GLYPH_METRICS.normal, 6, 10)
+      layoutGlyphRow(aodClockDigits, chars, 'clock_aod', secondary.key, GLYPH_METRICS.aod, 6, 10)
+      updateWeatherMeta()
     }
 
     const updateDate = () => {
-      const wd = DAYS_ES[timeSensor.getDay()] || 'LUN'
+      const wd = DAYS[timeSensor.getDay()] || DAYS[1]
       const dd = String(timeSensor.getDate()).padStart(2, '0')
-      const mm = MONTHS_ES[timeSensor.getMonth()] || 'ENE'
+      const mm = MONTHS[timeSensor.getMonth()] || MONTHS[1]
       dateWidgetDayName.setProperty(PROP.TEXT, wd)
       dateWidgetRest.setProperty(PROP.TEXT, `${dd} ${mm}`)
       aodDateWidget.setProperty(PROP.TEXT, `${wd} ${dd} ${mm}`)
@@ -597,6 +718,7 @@ WatchFace({
         primary = nextTheme.primary
         secondary = nextTheme.secondary
         bgWidget.setProperty(PROP.SRC, `bg_${primary.key}.png`)
+        dividerWidget.setProperty(PROP.COLOR, primary.normalHex)
         dateWidgetDayName.setProperty(PROP.COLOR, primary.normalHex)
         labelWidgets.forEach((lw) => lw.setProperty(PROP.COLOR, primary.normalHex))
       }
@@ -621,6 +743,8 @@ WatchFace({
 
     this._cleanups.push(() => {
       try {
+        timeSensor.offPerMinute(updateTime)
+        timeSensor.offPerDay(updateDate)
         batterySensor.offChange(updateBattery)
         heartSensor.offRestingChange(updateResting)
         heartSensor.offLastChange(updateSparkline)

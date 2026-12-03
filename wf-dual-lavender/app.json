@@ -5,12 +5,12 @@
     "appName": "TR3X Lavender",
     "appType": "watchface",
     "version": {
-      "code": 3,
-      "name": "2.0.1"
+      "code": 4,
+      "name": "2.0.2"
     },
     "icon": "icon.png",
     "vender": "apopo",
-    "description": "TR3X Lavender v2.0.0 for Amazfit T-Rex 3 Pro 48mm with in-place watchface editor, 3 independent color zones, 4-state Solid/Outline clock styles (AOD Left Outline by default), and 4 customizable biometric data field slots."
+    "description": "TR3X Lavender v2.0.2 for 480x480 round Amazfit watches with in-place watchface editor, 3 independent color zones, 4-state Solid/Outline clock styles, weather condition text and night status, and 4 customizable biometric data field slots."
   },
   "permissions": [
     "data:user.hd.pai",
@@ -187,9 +187,15 @@
     "en-US": {
       "appName": "TR3X Lavender"
     },
+    "zh-CN": {
+      "appName": "TR3X Lavender"
+    },
+    "zh-TW": {
+      "appName": "TR3X Lavender"
+    },
     "es-ES": {
       "appName": "TR3X Lavender"
     }
   },
-  "defaultLanguage": "es-ES"
+  "defaultLanguage": "en-US"
 }

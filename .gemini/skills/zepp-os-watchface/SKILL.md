@@ -17,10 +17,16 @@ Zepp OS powers Amazfit wearable devices through a lightweight JavaScript runtime
 ### 1.1 Device Form Factors & Target Resolutions
 | Form Factor | Typical Resolutions | Common Target Devices |
 | :--- | :--- | :--- |
-| **Round (Flagship / Outdoor)** | `480x480` | Amazfit T-Rex 3, T-Rex 3 Pro (48mm), Balance, Cheetah Pro |
-| **Round (Standard)** | `454x454` | Amazfit GTR 4, GTR 3, GTR 3 Pro, T-Rex 2, T-Rex Ultra, Falcon |
+| **Round (Flagship / Outdoor)** | `480x480` | Amazfit T-Rex 3, T-Rex 3 Pro (48mm), Balance, Cheetah Pro, GTR 3 Pro |
+| **Round (Standard)** | `454x454` | Amazfit GTR 4, GTR 3, T-Rex 2, T-Rex Ultra, Falcon |
 | **Round (Compact)** | `390x390`, `416x416` | Amazfit GTR Mini, Cheetah (Round) |
 | **Square / Rectangular** | `390x450`, `336x384` | Amazfit GTS 4, GTS 3, Active, Active Edge, Bip series |
+
+### 1.3 Multi-Device Adaptation & Packaging
+* **Single `.zab`, multiple `.zpk`s**: `@zeppos/zpm` compiles one `.zpk` per `(targetKey, cpuPlatform, screenResolution)` inside a single `.zab` archive, so one store upload can target multiple resolutions and chips (`ZPS`, `NXP`, `APOLLO`).
+* **Native-resolution rule (`designWidth === targetWidth`)**: Avoid letting `zpm` auto-resize PNGs (`Math.floor`) alongside compile-time `px()` (`Math.ceil`) or fixed `GLYPH_METRICS`, which causes 1–2 px sprite clipping and blurs 1 px LCD lines. Generate native PNGs per width (`assets/r480/`, `assets/r466/`) and match each target's `designWidth`.
+* **Preview `icon.png`**: Always generate `icon.png` at **`324×324` or `480×480`** (never `100×100`) so `zpm` does not upscale it blurrily for `previewSize`.
+* For the full 45-device tier matrix (`480×480` ZPS/NXP, `466×466`, `454×454`, `416×416`, `360×360`, square/rectangular), sensor fallbacks (`BIO_CHARGE`, `Barometer`, `GRADKIENT_POLYLINE`), and phased playbook, see [Multi-Device Adaptation Reference](./references/multi-device-adaptation.md).
 
 ### 1.2 API Levels & Dual-Import Compatibility Wrapper
 * **Zepp OS 1.0 (Legacy)**: Global namespaces `hmUI`, `hmSensor`, `hmApp`, `hmSetting`.
@@ -131,6 +137,8 @@ my-watchface/
 3. **Asset Path Resolution (`configVersion: "v3"`)**:
    * Physical filesystem storage: `assets/<targetKey>/<path-to-file>`.
    * References in code (`index.js` or `app.json`): **Do NOT include** `assets/<targetKey>/`. Use the relative path directly (e.g., `'bg.png'`, `'clock/0.png'`).
+4. **Manifest `i18n` Scope**:
+   * The `i18n` block in `app.json` only localizes manifest metadata (such as `appName`); it does **not** translate watchface UI labels, text baked into PNGs, or editable option titles. All visible UI copy and baked assets must be explicitly localized and kept consistent across every declared target language.
 
 ---
 
@@ -211,16 +219,17 @@ const optionalTypes = [
     preview: 'preview/tactical.png',
     title_en: 'Tactical',
     title_sc: '战术',
-    title_es: 'Táctico'
+    title_tc: '戰術'
   },
   {
     type: EDIT_TYPES.STYLE_MINIMAL,
     preview: 'preview/minimal.png',
     title_en: 'Minimal',
     title_sc: '极简',
-    title_es: 'Minimalista'
+    title_tc: '極簡'
   }
 ]
+// Note: Zepp's WATCHFACE_EDIT_GROUP API documents title_en, title_sc, and title_tc for custom option titles.
 
 const editGroup = createWidget(widget.WATCHFACE_EDIT_GROUP, {
   edit_id: 101,
@@ -480,12 +489,17 @@ WatchFace({
 2. **Pre-rendered Static Backgrounds**:
    Instead of dynamically drawing dozens of tick marks, bezels, corner chamfers, and borders using individual `FILL_RECT`, `LINE`, or `CIRCLE` widgets, bake them into a single PNG background (`bg.png`). This eliminates render overhead and maintains 60 FPS transitions.
 3. **Always-On Display (AOD / Screen-off)**:
-   * Keep the On-Pixel Ratio (OPR) below **15–20%**.
-   * Replace vibrant accent colors with muted grays or 50% luminance tones.
-   * Hide non-essential complication cards, sparklines, and progress arcs.
-   * Display solid, dimmed numerals for clock digits instead of thin hollow outlines (hollow outlines often suffer from sub-pixel aliasing and poor legibility under direct sunlight).
-4. **System Reserved Space**:
-   On round displays (such as 480x480), reserve the upper area at coordinates `x: 240, y: 18..44` to avoid overlapping system notification indicators and status icons.
+   * Keep the On-Pixel Ratio (OPR) at a **maximum of 10%** of lit pixels per Zepp's AOD specification.
+   * Use a **pure black (`#000000`) background** with no large background images or gradients, and **exclude seconds** (no second hand or digital seconds).
+   * Keep time/hand position and scale consistent with normal mode to avoid visual jumping during transitions.
+   * Use pure white (`#FFFFFF`) or high-lightness muted colors (at least one RGB channel $\ge 128$, or gray $> 153$) for legibility; hide non-essential complication cards, sparklines, and progress arcs.
+   * If using outlined digits to stay within the 10% OPR budget, keep stroke width **$\ge 2\text{px}$**; solid dimmed numerals are also acceptable as long as total OPR stays $\le 10\%$ and remains legible outdoors.
+4. **Safe Area & System Reserved Space**:
+   * On round displays, maintain at least a **2 px outer perimeter margin** inside the circular screen edge per Zepp's Safe Area specification.
+   * Reserve space at **both the top and bottom** of round displays (e.g., upper system notification/status icons around `x: 240, y: 18..44` on `480×480`, plus bottom reserved space) to avoid overlapping system indicators or clipping.
+   * Centering the clock alone is not enough: always verify the **widest digit combinations** (12h and 24h) and lower trend/heart-rate curves against the circular clip mask.
+5. **Procedural 3D Realism (Optional)**:
+   For tactile 3D watchfaces (textured matte resin, SDF-beveled recessed LCD cavities with cast shadows, LCD ink drop-shadow, ghost 7-segment digits, and 3D screws/sub-dials) at 60 FPS with RGB565-safe tones, see [Procedural 3D Assets Reference](./references/procedural-3d-assets.md).
 
 ---
 
@@ -502,7 +516,11 @@ zeus cache update
 ```
 
 ### 8.2 Build Commands (Non-Interactive Terminal Friendly)
-Always supply the full device name via `--target` to avoid interactive terminal selection prompts:
+Always supply the full device marketing name via `--target` to avoid interactive terminal selection prompts:
+
+> [!CAUTION]
+> **Never pass the `app.json` target key** (e.g., `--target rocky`) to `zeus build` or `zeus preview`. Zeus CLI only recognizes the exact full device marketing name (e.g., `"Amazfit T-Rex 3 Pro (48mm)"`); passing a target key triggers an interactive device picker that freezes non-interactive terminals.
+
 ```bash
 # Build for specific hardware target
 zeus build --target "Amazfit T-Rex 3 Pro (48mm)"
@@ -510,15 +528,34 @@ zeus build --target "Amazfit T-Rex 3 Pro (48mm)"
 zeus build --target "Amazfit Balance"
 # or for Amazfit GTR 4
 zeus build --target "Amazfit GTR 4"
+
+# Multi-target: build ALL targets declared in app.json into one .zab (for Zepp Store)
+zeus build
+
+# Multi-target: build a specific subset of devices
+zeus build --select --target "Amazfit T-Rex 3 Pro (48mm),Amazfit T-Rex 3,Amazfit Balance 2"
 ```
 
 ### 8.3 Device Preview & Installation QR Code
 ```bash
 # Generate the on-device installation QR code
 zeus preview --target "Amazfit T-Rex 3 Pro (48mm)"
+
+# Generate a single QR covering multiple selected devices
+zeus preview --select --target "Amazfit T-Rex 3 Pro (48mm),Amazfit T-Rex 3 Pro (44mm)"
 ```
 * **QR Expiration**: QR codes generated via `zeus preview` are valid for **7 days**.
-* **Converting ASCII QR to Image**: The CLI prints an ASCII block QR code in the terminal. You can capture or pipe this to a Pillow script to save a clean PNG image for documentation or easy scanning.
+* **Converting ASCII QR to a Scannable PNG (Inverted Polarity Gotcha)**:
+  Zeus CLI prints its terminal QR code for dark terminals using **inverted block polarity**:
+  * `█` = **WHITE** (light module / quiet zone)
+  * `' '` (space) = **BLACK** (dark module)
+  * `▀` = top **WHITE**, bottom **BLACK**
+  * `▄` = top **BLACK**, bottom **WHITE**
+  When converting the terminal output to a PNG with Pillow:
+  1. Strip ANSI escape codes and filter lines containing only `█▀▄ `.
+  2. Decode each character with the inverted polarity above into a 2-row binary grid.
+  3. Trim the 1-module outer border printed by Zeus (including any half-block top/bottom bar) and pad with a clean 4-module pure white (`255`) quiet zone on all sides.
+  4. **Always visually inspect** the saved PNG (`read_file`) to confirm black finder squares on a clean white background with no stray bars.
 
 ### 8.4 Enabling Developer Mode on the Zepp App
 1. Open the **Zepp App** on your smartphone.
@@ -541,7 +578,28 @@ zeus preview --target "Amazfit T-Rex 3 Pro (48mm)"
 | **Excessive battery drain** | Sensor listeners not cleared | Explicitly call `.offChange()`, `.offPerMinute()`, `.offRestingChange()` in `onDestroy()`. |
 | **Asymmetric clock spacing in 12h mode** | Unhandled 1-digit hour in fixed-width `IMG_TIME` | Use custom dynamic optical kerning to measure exact widths and center `9:45` dynamically. |
 | **Gray elements appear bluish or greenish** | RGB888 color quantization to RGB565 | Ensure channels are identical: $R = G = B$ (e.g., `0x2A2A2A`). |
-| **Zeus build interactive prompt freezes agent** | Incomplete target identifier | Use exact full device string: `zeus build --target "Amazfit T-Rex 3 Pro (48mm)"`. |
+| **Zeus build interactive prompt freezes agent** | Passed `app.json` target key (e.g., `rocky`) or incomplete device string | Always pass the exact full marketing device string: `zeus build --target "Amazfit T-Rex 3 Pro (48mm)"` (never the `app.json` target key). |
+| **Saved QR PNG will not scan in Zepp App** | Decoded Zeus ASCII QR with non-inverted polarity (`█` as black) or left a stray half-block top bar | Decode with inverted polarity (`█` = white, `' '` = black), trim the 1-module border, pad with a 4-module white quiet zone, and visually verify the PNG. |
 | **Missing custom complication preview** | Custom type ID $< 100000$ | Ensure custom `type` values in `optional_types` are $\ge 100000$. |
 | **Edit-mode tooltip text (`title_en`) is invisible / unreadable** | Firmware renders `WATCHFACE_EDIT_GROUP` tooltip text in hardcoded black (`#000000`) | Generate `tips_BG` (`editor/tips.png`) with a light, high-contrast background fill (e.g., `#ECECEC` / `#ECF0E4`), never a dark background. |
 | **Swapped `W.IMG` sprite clips on the right (e.g. `NOV` → `NO\`)** | `W.IMG` created without explicit `w, h` locks its width to the initial PNG | Initialize dynamic `W.IMG` widgets with generous `w, h` and always update via `setProperty(prop.MORE, { x, y, w, h, src })`. |
+| **Multi-resolution sprite clipping / 1 px kerning seams** | `@zeppos/zpm` auto-resizes PNGs with `Math.floor` while `px()` uses `Math.ceil` and `GLYPH_METRICS` stays unscaled | Generate native assets per width (`assets/r466/`, `assets/r454/`), export width-specific `GLYPH_METRICS`, and set `designWidth === targetWidth`. |
+| **Blurry watchface picker thumbnail** | `icon.png` is smaller than the target's `previewSize` (e.g. `100×100` upscaled to `324×324`) | Generate `icon.png` at **`324×324` or `480×480`** so `zpm` only downscales when needed. |
+
+---
+
+## 10. Mandatory Pre-Submission Checklist (Zepp Store)
+
+Use this checklist as a release gate before marking a `.zab` package as ready for Zepp Store submission (distinct from the diagnostic table in §9):
+
+* **Languages & Labels**: Support English, Simplified Chinese, and Traditional Chinese with a clean fallback to **English** for unsupported languages (no missing strings or mixed languages). Test every declared language across UI labels, text baked into PNGs, editable options, and previews. For custom `WATCHFACE_EDIT_GROUP` options, verify `title_en`, `title_sc`, and `title_tc`. Avoid ambiguous abbreviations like `BIO` — name the actual metric clearly *(reviewer criterion from TR3X Tactical rejection; apply wherever relevant)*.
+* **Weather** *(reviewer criterion from TR3X Tactical rejection; apply when the watchface displays weather)*: Test day, night, and no-data states. Separate the night indicator from the weather condition icon and include localized text describing the weather condition.
+* **Round Screen, Safe Area & Typography**: Confirm the exact resolution of the target device model and keep background assets $\le$ native screen resolution. Verify the **2 px circular perimeter margin**, at least **2 px separation** between adjacent elements, and both **top and bottom** reserved zones. Keep key readable text $\ge 22\text{px}$ and strokes $\ge 1\text{px}$. Test the widest time strings (12h with AM/PM and 24h), lower heart-rate/trend curves, longest localized labels, max-width values (`100%` battery, 5-digit steps, 3-digit HR, negative temperatures), no-data states (`--`), and system status ON/OFF states (BT, DND, alarm, lock) if shown. For analog/hybrid hands, ensure pointer PNGs have an **odd width**.
+* **AOD (Screen-Off Mode)**: Verify OPR is **$\le 10\%$**, background is **pure black (`#000000`)**, **no seconds** are displayed, colors meet legibility thresholds (at least one RGB channel $\ge 128$ or gray $> 153$), outlined strokes (if used) are $\ge 2\text{px}$, and time/hands do not jump visually when transitioning from normal mode.
+* **Background Transparency** *(reviewer criterion from TR3X Tactical rejection; apply when packaging round backgrounds)*: Inspect the alpha channel of the final packaged background PNG. Areas outside the circular display and unused regions must be transparent — opaque black (`#000000` with alpha 255) does not count as transparent.
+* **Previews, Metadata & Compliance**:
+  * Confirm the `.zab` `appId` matches the Zepp Developer Console, the watchface name is unique under the developer account, and only required permissions are declared in `app.json`.
+  * Verify preview images faithfully match physical hardware, display **`10:09`** (`10:09:36` if a second hand is shown, without occluding key elements) with realistic, coherent data, and match the required thumbnail size (`480×480` → `324×324`, `466×466` → `314×314`, `454×454` → `306×306`, `416×416` → `280×280`, `390×450` → `266×306`).
+  * Ensure no unauthorized brand logos, watch trademarks, or copyrighted artwork appear in visuals, name, or description, and keep animations/assets within device memory budgets.
+  * Test normal, edit, and AOD modes on actual hardware whenever applicable.
+* **Release Gate Rule**: Do **not** mark the package as ready if any check fails or could not be verified. Explicitly state what remains pending.

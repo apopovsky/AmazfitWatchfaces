@@ -33,25 +33,25 @@ ICE_BLUE = (132, 178, 222)
 SILVER_TXT = (196, 204, 210)
 AOD_WHITE = (242, 242, 242)
 
-DAYS_ES = {
-    1: "LUN", 2: "MAR", 3: "MIE", 4: "JUE", 5: "VIE", 6: "SAB", 7: "DOM",
+DAYS_EN = {
+    1: "MON", 2: "TUE", 3: "WED", 4: "THU", 5: "FRI", 6: "SAT", 7: "SUN",
 }
-MONTHS_ES = {
-    1: "ENE", 2: "FEB", 3: "MAR", 4: "ABR", 5: "MAY", 6: "JUN",
-    7: "JUL", 8: "AGO", 9: "SEP", 10: "OCT", 11: "NOV", 12: "DIC",
+MONTHS_EN = {
+    1: "JAN", 2: "FEB", 3: "MAR", 4: "APR", 5: "MAY", 6: "JUN",
+    7: "JUL", 8: "AUG", 9: "SEP", 10: "OCT", 11: "NOV", 12: "DEC",
 }
 
 DATA_FIELDS = [
-    ("hrv",   "HRV",  "66"),
-    ("rhr",   "RHR",  "44"),
-    ("bio",   "BIO",  "55"),
-    ("pai",   "PAI",  "84"),
-    ("steps", "STP",  "8420"),
-    ("cal",   "CAL",  "420"),
-    ("dist",  "KM",   "5.2"),
-    ("spo2",  "SPO2", "98%"),
-    ("alti",  "ALT",  "120"),
-    ("batt",  "BAT",  "84%"),
+    ("hrv",   "HRV",    "HRV",  "HRV",  "66"),
+    ("rhr",   "RHR",    "静息心率", "靜息心率", "44"),
+    ("bio",   "ENERGY", "能量",  "能量",  "55"),
+    ("pai",   "PAI",    "PAI",  "PAI",  "84"),
+    ("steps", "STEPS",  "步数",  "步數",  "8420"),
+    ("cal",   "KCAL",   "热量",  "熱量",  "420"),
+    ("dist",  "KM",     "距离",  "距離",  "5.2"),
+    ("spo2",  "SPO2",   "血氧",  "血氧",  "98%"),
+    ("alti",  "ALT",    "海拔",  "海拔",  "120"),
+    ("batt",  "BATT",   "电量",  "電量",  "84%"),
 ]
 
 SEG_MAP = {
@@ -262,6 +262,14 @@ def render_cropped_glyph(text, rgb, size_px, stroke_px=0.45, pad_x=4, ref_char="
     return crop.resize((max(1, round(crop.width / s)), max(1, round(crop.height / s))), Image.Resampling.LANCZOS)
 
 
+def apply_circle_mask(im):
+    mask_c = Image.new("L", im.size, 0)
+    ImageDraw.Draw(mask_c).ellipse([0, 0, im.width - 1, im.height - 1], fill=255)
+    out = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    out.paste(im, (0, 0), mask_c)
+    return out
+
+
 def generate_clock_glyphs():
     metrics = {"normal": {}, "aod": {}}
     norm_dir = os.path.join(ASSETS_DIR, "clock")
@@ -276,7 +284,7 @@ def generate_clock_glyphs():
         im_norm.save(os.path.join(norm_dir, fname))
         metrics["normal"][ch] = {"w": im_norm.width, "h": im_norm.height}
 
-        im_aod = render_7seg_glyph(ch, AOD_WHITE + (255,), target_h=124, digit_w=78, thick_ratio=0.245, slant=0.095)
+        im_aod = render_7seg_glyph(ch, AOD_WHITE + (255,), target_h=82, digit_w=51, thick_ratio=0.195, slant=0.095)
         im_aod.save(os.path.join(aod_dir, fname))
         metrics["aod"][ch] = {"w": im_aod.width, "h": im_aod.height}
 
@@ -319,14 +327,14 @@ def generate_data_and_text_sprites():
         render_cropped_glyph(ch, LCD_INK, 34, stroke_px=0.5, pad_x=4).save(os.path.join(hrdir, f"{ch}.png"))
     render_cropped_glyph("--", LCD_INK, 32, stroke_px=0.45, pad_x=4).save(os.path.join(hrdir, "invalid.png"))
 
-    # 4. Weather temp digits (data/temp) - 27px bold
+    # 4. Weather temp digits (data/temp) - 22px bold (leaves clean room for weather condition text below)
     tdir = os.path.join(ASSETS_DIR, "data", "temp")
     ensure_dir(tdir)
     for ch in "0123456789":
-        render_cropped_glyph(ch, LCD_INK, 27, stroke_px=0.45, pad_x=4).save(os.path.join(tdir, f"{ch}.png"))
-    render_cropped_glyph("-", LCD_INK, 27, stroke_px=0.45, pad_x=4).save(os.path.join(tdir, "minus.png"))
-    render_cropped_glyph("°C", LCD_INK, 25, stroke_px=0.4, pad_x=4).save(os.path.join(tdir, "degc.png"))
-    render_cropped_glyph("--", LCD_INK, 25, stroke_px=0.4, pad_x=4).save(os.path.join(tdir, "invalid.png"))
+        render_cropped_glyph(ch, LCD_INK, 22, stroke_px=0.40, pad_x=3).save(os.path.join(tdir, f"{ch}.png"))
+    render_cropped_glyph("-", LCD_INK, 22, stroke_px=0.40, pad_x=3).save(os.path.join(tdir, "minus.png"))
+    render_cropped_glyph("°C", LCD_INK, 20, stroke_px=0.35, pad_x=3).save(os.path.join(tdir, "degc.png"))
+    render_cropped_glyph("--", LCD_INK, 20, stroke_px=0.35, pad_x=3).save(os.path.join(tdir, "invalid.png"))
 
     # 5. Battery hub % font (data/batt) - 22px bold olive-sage inside dark center hub
     bdir = os.path.join(ASSETS_DIR, "data", "batt")
@@ -346,9 +354,10 @@ def generate_data_and_text_sprites():
     ensure_dir(ldir)
     s = 4
     f_lbl = load_bold_font(13 * s)
-    for f_key, f_label, _ in DATA_FIELDS:
+    f_lbl_sm = load_bold_font(11 * s)
+    for f_key, f_label, _fsc, _ftc, _ in DATA_FIELDS:
         lim = Image.new("RGBA", (74 * s, 16 * s), (0, 0, 0, 0))
-        ImageDraw.Draw(lim).text((37 * s, 8 * s), f_label, font=f_lbl, fill=LCD_INK_SOFT + (255,),
+        ImageDraw.Draw(lim).text((37 * s, 8 * s), f_label, font=f_lbl_sm if len(f_label) >= 5 else f_lbl, fill=LCD_INK_SOFT + (255,),
                                  anchor="mm", stroke_width=int(0.2 * s), stroke_fill=LCD_INK_SOFT + (255,))
         lim.resize((74, 16), Image.Resampling.LANCZOS).save(os.path.join(ldir, f"{f_key}.png"))
 
@@ -359,24 +368,24 @@ def generate_data_and_text_sprites():
         im = render_cropped_glyph(txt, LCD_INK, 16, stroke_px=0.25, pad_x=3, ref_char="24H")
         im.save(os.path.join(mdir, f"{key}.png"))
 
-    # 8. Normal & AOD Spanish Date Sprite Sets (same bold font for weekday & date!)
+    # 8. Normal & AOD Unified English Date Sprite Sets
     for folder, rgb, size_px, stroke_px in [
         ("date_norm", LCD_INK, 29, 0.48),
-        ("date_aod", AOD_WHITE, 39, 0.65),
+        ("date_aod", AOD_WHITE, 26, 0.42),
     ]:
         ddir = os.path.join(ASSETS_DIR, folder)
         ensure_dir(ddir)
         metrics[folder] = {"wd": {}, "d": {}, "m": {}}
-        for wd_idx, wd_str in DAYS_ES.items():
-            im = render_cropped_glyph(wd_str, rgb, size_px, stroke_px=stroke_px, pad_x=4, ref_char="SAB")
+        for wd_idx, wd_str in DAYS_EN.items():
+            im = render_cropped_glyph(wd_str, rgb, size_px, stroke_px=stroke_px, pad_x=4, ref_char="SAT")
             im.save(os.path.join(ddir, f"wd_{wd_idx}.png"))
             metrics[folder]["wd"][str(wd_idx)] = {"w": im.width, "h": im.height}
         for dch in "0123456789":
-            im = render_cropped_glyph(dch, rgb, size_px, stroke_px=stroke_px, pad_x=4, ref_char="SAB")
+            im = render_cropped_glyph(dch, rgb, size_px, stroke_px=stroke_px, pad_x=4, ref_char="SAT")
             im.save(os.path.join(ddir, f"d_{dch}.png"))
             metrics[folder]["d"][dch] = {"w": im.width, "h": im.height}
-        for m_idx, m_str in MONTHS_ES.items():
-            im = render_cropped_glyph(m_str, rgb, size_px, stroke_px=stroke_px, pad_x=4, ref_char="SAB")
+        for m_idx, m_str in MONTHS_EN.items():
+            im = render_cropped_glyph(m_str, rgb, size_px, stroke_px=stroke_px, pad_x=4, ref_char="SAT")
             im.save(os.path.join(ddir, f"m_{m_idx}.png"))
             metrics[folder]["m"][str(m_idx)] = {"w": im.width, "h": im.height}
 
@@ -384,89 +393,85 @@ def generate_data_and_text_sprites():
 
 
 def generate_icons():
-    """Generate 29-state dark LCD weather icons (38x32) and iconic AE-1000W circular battery radar dial (146x146)."""
+    """Generate 29-state dark LCD weather icons (28x24), separate night badge (14x14), and battery radar dial (146x146)."""
     icons_dir = os.path.join(ASSETS_DIR, "icons")
     ensure_dir(icons_dir)
 
-    # 1. 29-State Retro Dark LCD Weather Silhouettes (38x32)
+    # 1. 29-State Retro Dark LCD Weather Silhouettes (28x24) - strictly weather condition
     wdir = os.path.join(icons_dir, "weather")
     ensure_dir(wdir)
     ink = LCD_INK + (255,)
     ink_soft = (42, 50, 36, 255)
 
+    # Separate Night Status Badge (14x14 dark LCD crescent moon)
+    ns = 4
+    nim = Image.new("RGBA", (14 * ns, 14 * ns), (0, 0, 0, 0))
+    nd = ImageDraw.Draw(nim)
+    ncx, ncy = 7 * ns, 7 * ns
+    nd.ellipse([ncx - 5.4 * ns, ncy - 5.4 * ns, ncx + 5.4 * ns, ncy + 5.4 * ns], fill=ink)
+    nd.ellipse([ncx - 1.2 * ns, ncy - 6.6 * ns, ncx + 7.4 * ns, ncy + 2.2 * ns], fill=(0, 0, 0, 0))
+    nim.resize((14, 14), Image.Resampling.LANCZOS).save(os.path.join(icons_dir, "night.png"))
+
     def draw_cloud(d, cx, cy, sc, color=ink):
-        d.ellipse([cx - 12 * sc, cy - 4.5 * sc, cx + 2 * sc, cy + 9 * sc], fill=color)
-        d.ellipse([cx - 5.5 * sc, cy - 11 * sc, cx + 9 * sc, cy + 5 * sc], fill=color)
-        d.ellipse([cx + 2 * sc, cy - 4.5 * sc, cx + 13.5 * sc, cy + 9 * sc], fill=color)
-        d.rounded_rectangle([cx - 11 * sc, cy + 1 * sc, cx + 12.5 * sc, cy + 9 * sc], radius=3.5 * sc, fill=color)
+        d.ellipse([cx - 9.0 * sc, cy - 3.5 * sc, cx + 1.5 * sc, cy + 6.8 * sc], fill=color)
+        d.ellipse([cx - 4.0 * sc, cy - 8.2 * sc, cx + 7.0 * sc, cy + 4.0 * sc], fill=color)
+        d.ellipse([cx + 1.5 * sc, cy - 3.5 * sc, cx + 10.2 * sc, cy + 6.8 * sc], fill=color)
+        d.rounded_rectangle([cx - 8.2 * sc, cy + 0.8 * sc, cx + 9.5 * sc, cy + 6.8 * sc], radius=2.6 * sc, fill=color)
 
     def draw_sun(d, cx, cy, sc, color=ink):
-        d.ellipse([cx - 6.5 * sc, cy - 6.5 * sc, cx + 6.5 * sc, cy + 6.5 * sc], fill=color)
+        d.ellipse([cx - 4.8 * sc, cy - 4.8 * sc, cx + 4.8 * sc, cy + 4.8 * sc], fill=color)
         for a in range(0, 360, 45):
-            r1, r2 = 8.8 * sc, 12.4 * sc
+            r1, r2 = 6.6 * sc, 9.4 * sc
             rad = math.radians(a)
             d.line([cx + r1 * math.cos(rad), cy + r1 * math.sin(rad),
                     cx + r2 * math.cos(rad), cy + r2 * math.sin(rad)],
-                   fill=color, width=max(2, int(2.3 * sc)))
-
-    def draw_moon(d, cx, cy, sc, color=ink):
-        d.ellipse([cx - 9 * sc, cy - 9 * sc, cx + 9 * sc, cy + 9 * sc], fill=color)
-        d.ellipse([cx - 1.5 * sc, cy - 11 * sc, cx + 13 * sc, cy + 4 * sc], fill=(0, 0, 0, 0))
+                   fill=color, width=max(2, int(1.9 * sc)))
 
     def draw_rain(d, cx, cy, sc, count=3):
         for i in range(count):
-            ox = cx - (count - 1) * 4.2 * sc + i * 8.4 * sc
-            d.line([ox, cy + 9 * sc, ox - 2.3 * sc, cy + 14.5 * sc], fill=ink, width=max(2, int(2.2 * sc)))
+            ox = cx - (count - 1) * 3.2 * sc + i * 6.4 * sc
+            d.line([ox, cy + 6.8 * sc, ox - 1.8 * sc, cy + 10.8 * sc], fill=ink, width=max(2, int(1.8 * sc)))
 
     def draw_snow(d, cx, cy, sc, count=3):
         for i in range(count):
-            ox = cx - (count - 1) * 4.2 * sc + i * 8.4 * sc
-            d.ellipse([ox - 2.1 * sc, cy + 9 * sc, ox + 2.1 * sc, cy + 13.2 * sc], fill=ink)
+            ox = cx - (count - 1) * 3.2 * sc + i * 6.4 * sc
+            d.ellipse([ox - 1.7 * sc, cy + 6.8 * sc, ox + 1.7 * sc, cy + 10.2 * sc], fill=ink)
 
     def draw_bolt(d, cx, cy, sc):
-        pts = [(cx + 1 * sc, cy + 5.5 * sc), (cx - 3.8 * sc, cy + 10.5 * sc), (cx + 0.5 * sc, cy + 10.5 * sc),
-               (cx - 1.8 * sc, cy + 15.5 * sc), (cx + 4.5 * sc, cy + 9.5 * sc), (cx + 0.5 * sc, cy + 9.5 * sc)]
+        pts = [(cx + 0.8 * sc, cy + 4.5 * sc), (cx - 2.8 * sc, cy + 8.5 * sc), (cx + 0.4 * sc, cy + 8.5 * sc),
+               (cx - 1.2 * sc, cy + 12.2 * sc), (cx + 3.5 * sc, cy + 7.5 * sc), (cx + 0.4 * sc, cy + 7.5 * sc)]
         d.polygon(pts, fill=ink)
 
     for idx in range(29):
         sc = 4
-        wim = Image.new("RGBA", (38 * sc, 32 * sc), (0, 0, 0, 0))
+        wim = Image.new("RGBA", (28 * sc, 24 * sc), (0, 0, 0, 0))
         wd = ImageDraw.Draw(wim)
-        cx, cy = 19 * sc, 15 * sc
-        if idx == 3:
+        cx, cy = 14 * sc, 11 * sc
+        if idx in (3, 28):
             draw_sun(wd, cx, cy + 1 * sc, sc)
-        elif idx == 28:
-            draw_moon(wd, cx, cy + 1 * sc, sc)
-        elif idx == 26:
-            draw_moon(wd, cx + 5 * sc, cy - 3 * sc, sc * 0.72, ink_soft)
-            draw_cloud(wd, cx - 1 * sc, cy + 2 * sc, sc * 0.9)
-        elif idx == 27:
-            draw_moon(wd, cx + 5 * sc, cy - 4 * sc, sc * 0.68, ink_soft)
-            draw_cloud(wd, cx, cy - 1 * sc, sc * 0.86)
-            draw_rain(wd, cx, cy - 1 * sc, sc * 0.86, 2)
-        elif idx in (0, 4):
+        elif idx in (0, 4, 26):
             draw_cloud(wd, cx, cy + 1 * sc, sc)
-        elif idx in (1, 5, 7, 10, 18, 21, 24):
-            draw_cloud(wd, cx, cy - 1.5 * sc, sc * 0.92)
-            draw_rain(wd, cx, cy - 1.5 * sc, sc, 3 if idx in (7, 10, 18, 21, 24) else 2)
+        elif idx in (1, 5, 7, 10, 18, 21, 24, 27):
+            draw_cloud(wd, cx, cy - 1.2 * sc, sc * 0.92)
+            draw_rain(wd, cx, cy - 1.2 * sc, sc * 0.92, 3 if idx in (7, 10, 18, 21, 24) else 2)
         elif idx in (2, 6, 8, 9, 16):
-            draw_cloud(wd, cx, cy - 1.5 * sc, sc * 0.92)
-            draw_snow(wd, cx, cy - 1.5 * sc, sc, 3)
+            draw_cloud(wd, cx, cy - 1.2 * sc, sc * 0.92)
+            draw_snow(wd, cx, cy - 1.2 * sc, sc * 0.92, 3)
         elif idx in (12, 19):
-            draw_cloud(wd, cx, cy - 1.5 * sc, sc * 0.92)
-            draw_rain(wd, cx - 2 * sc, cy - 1.5 * sc, sc, 2)
-            draw_snow(wd, cx + 4 * sc, cy - 1.5 * sc, sc, 1)
+            draw_cloud(wd, cx, cy - 1.2 * sc, sc * 0.92)
+            draw_rain(wd, cx - 1.5 * sc, cy - 1.2 * sc, sc * 0.92, 2)
+            draw_snow(wd, cx + 3.0 * sc, cy - 1.2 * sc, sc * 0.92, 1)
         elif idx in (15, 20):
-            draw_cloud(wd, cx, cy - 2.5 * sc, sc * 0.92)
-            draw_bolt(wd, cx, cy - 2.5 * sc, sc)
+            draw_cloud(wd, cx, cy - 1.8 * sc, sc * 0.92)
+            draw_bolt(wd, cx, cy - 1.8 * sc, sc * 0.92)
         elif idx in (13, 14, 17, 11, 22, 23):
-            for row in (-4.5, 0, 4.5):
-                wd.rounded_rectangle([cx - 11.5 * sc, cy + row * sc - 1.3 * sc, cx + 11.5 * sc, cy + row * sc + 1.3 * sc],
-                                     radius=1.3 * sc, fill=ink)
+            for row in (-3.5, 0, 3.5):
+                wd.rounded_rectangle([cx - 8.8 * sc, cy + row * sc - 1.1 * sc, cx + 8.8 * sc, cy + row * sc + 1.1 * sc],
+                                     radius=1.1 * sc, fill=ink)
         else:
-            draw_sun(wd, cx + 5.5 * sc, cy - 4 * sc, sc * 0.65, ink_soft)
-            draw_cloud(wd, cx - 1.5 * sc, cy + 2 * sc, sc * 0.9)
-        wim.resize((38, 32), Image.Resampling.LANCZOS).save(os.path.join(wdir, f"{idx}.png"))
+            draw_sun(wd, cx + 4 * sc, cy - 3 * sc, sc * 0.62, ink_soft)
+            draw_cloud(wd, cx - 1 * sc, cy + 1 * sc, sc * 0.9)
+        wim.resize((28, 24), Image.Resampling.LANCZOS).save(os.path.join(wdir, f"{idx}.png"))
 
     # 2. Iconic AE-1000W Circular Battery Radar Sub-Dial (0..12 filled segments, 146x146 at x=253, y=79 -> center 326, 152)
     s = 4
@@ -616,7 +621,7 @@ def generate_background():
     # Baked dark heart icon above Live HR digits on right side of main time (x=384, y=268)
     draw_heart_shape(d, 384 * s, 268 * s, 24 * s, 22 * s, LCD_INK + (255,))
 
-    bg_final = im.resize((480, 480), Image.Resampling.LANCZOS)
+    bg_final = apply_circle_mask(im.resize((480, 480), Image.Resampling.LANCZOS))
     bg_final.save(os.path.join(ASSETS_DIR, "bg.png"))
     return bg_final
 
@@ -629,7 +634,7 @@ def generate_editor_assets(bg_img):
     mask = bg_img.copy()
     mask.alpha_composite(Image.open(os.path.join(ASSETS_DIR, "batt_dial", "10.png")).convert("RGBA"), (253, 79))
     dim_overlay = Image.new("RGBA", (480, 480), (0, 0, 0, 140))
-    mask = Image.alpha_composite(mask, dim_overlay)
+    mask = apply_circle_mask(Image.alpha_composite(mask, dim_overlay))
     mask.save(os.path.join(edir, "mask.png"))
 
     fw, fh = 86, 44
@@ -647,12 +652,13 @@ def generate_editor_assets(bg_img):
     tips.save(os.path.join(edir, "tips.png"))
 
     f_lbl = load_bold_font(12)
+    f_lbl_sm = load_bold_font(10)
     f_val = load_bold_font(19)
-    for f_key, f_label, f_sample in DATA_FIELDS:
+    for f_key, f_label, _fsc, _ftc, f_sample in DATA_FIELDS:
         im = Image.new("RGBA", (fw, fh), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
         d.rounded_rectangle([2, 2, fw - 3, fh - 3], radius=5, fill=LCD_TOP + (255,), outline=LCD_INK + (255,), width=2)
-        d.text((fw // 2, 12), f_label, font=f_lbl, fill=LCD_INK_SOFT + (255,), anchor="mm")
+        d.text((fw // 2, 12), f_label, font=f_lbl_sm if len(f_label) >= 5 else f_lbl, fill=LCD_INK_SOFT + (255,), anchor="mm")
         d.text((fw // 2, 30), f_sample, font=f_val, fill=LCD_INK + (255,), anchor="mm")
         im.save(os.path.join(edir, f"field_{f_key}.png"))
 
@@ -671,7 +677,7 @@ def write_glyphs_js(clock_metrics, sprite_metrics):
         "// Auto-generated by scripts/generate_assets.py",
         f"export const GLYPH_METRICS = {json.dumps(all_metrics, indent=2)}",
         "export const DATA_FIELDS = " + json.dumps(
-            [{"key": k, "label": l, "sample": s} for k, l, s in DATA_FIELDS],
+            [{"key": k, "label": l, "labelSc": sc, "labelTc": tc, "sample": s} for k, l, sc, tc, s in DATA_FIELDS],
             indent=2,
         ),
     ]
@@ -693,16 +699,19 @@ def compose_sprite_row(items, center_x, y, gap, img_loader):
 def generate_previews_and_icon(bg_img, clock_metrics, sprite_metrics):
     norm = bg_img.copy()
 
-    # YELLOW Zone: Weather icon + 20°C
+    # YELLOW Zone: Weather icon (28x24) + 20°C + condition text CLEAR
     w_im = Image.open(os.path.join(ASSETS_DIR, "icons", "weather", "3.png")).convert("RGBA")
-    norm.alpha_composite(w_im, (116, 85))
+    norm.alpha_composite(w_im, (122, 81))
     t2 = Image.open(os.path.join(ASSETS_DIR, "data", "temp", "2.png")).convert("RGBA")
     t0 = Image.open(os.path.join(ASSETS_DIR, "data", "temp", "0.png")).convert("RGBA")
     td = Image.open(os.path.join(ASSETS_DIR, "data", "temp", "degc.png")).convert("RGBA")
-    tx = 160
+    tx = 156
     for tim in (t2, t0, td):
-        norm.alpha_composite(tim, (tx, 87))
+        norm.alpha_composite(tim, (tx, 82))
         tx += tim.width + 1
+    dn = ImageDraw.Draw(norm)
+    f_cond = load_bold_font(11)
+    dn.text((168, 113), "CLEAR", font=f_cond, fill=LCD_INK_SOFT + (255,), anchor="mm")
 
     # GREEN Zone: Circular Battery Radar Dial (10/12 + 84%)
     bdial = Image.open(os.path.join(ASSETS_DIR, "batt_dial", "10.png")).convert("RGBA")
@@ -732,11 +741,11 @@ def generate_previews_and_icon(bg_img, clock_metrics, sprite_metrics):
         for im, px, py in compose_sprite_row(v_items, scx, sy + 15, 1, lambda p: Image.open(p).convert("RGBA")):
             norm.alpha_composite(im, (px, py))
 
-    # LOWER HERO: 24H + 10:08 + Live HR 72
+    # LOWER HERO: 24H + 10:09 + Live HR 72 (Zepp Store official preview time)
     m_im = Image.open(os.path.join(ASSETS_DIR, "mode", "24h.png")).convert("RGBA")
     norm.alpha_composite(m_im, (52, 260))
 
-    chars = ["1", "0", ":", "0", "8"]
+    chars = ["1", "0", ":", "0", "9"]
     gap_d, gap_c = 8, 8
     total_w = sum(clock_metrics["normal"][c]["w"] for c in chars) + gap_d * 2 + gap_c * 2
     cx = round(218 - total_w / 2.0)
@@ -774,31 +783,31 @@ def generate_previews_and_icon(bg_img, clock_metrics, sprite_metrics):
     norm_circ = Image.new("RGBA", (480, 480), (0, 0, 0, 0))
     norm_circ.paste(norm, (0, 0), cmask)
     norm_circ.save(os.path.join(PREVIEW_DIR, "preview_normal.png"))
-    norm_circ.resize((100, 100), Image.Resampling.LANCZOS).save(os.path.join(ASSETS_DIR, "icon.png"))
+    norm_circ.resize((324, 324), Image.Resampling.LANCZOS).save(os.path.join(ASSETS_DIR, "icon.png"))
 
-    # AOD Preview
+    # AOD Preview (10:09)
     aod = Image.new("RGBA", (480, 480), (0, 0, 0, 255))
-    aod_chars = ["1", "0", ":", "0", "8"]
-    gap_d, gap_c = 12, 12
+    aod_chars = ["1", "0", ":", "0", "9"]
+    gap_d, gap_c = 8, 8
     total_w = sum(clock_metrics["aod"][c]["w"] for c in aod_chars) + gap_d * 2 + gap_c * 2
     cx = round((480 - total_w) / 2)
     for i, c in enumerate(aod_chars):
         fn = "colon.png" if c == ":" else f"{c}.png"
         gim = Image.open(os.path.join(ASSETS_DIR, "clock_aod", fn)).convert("RGBA")
-        aod.alpha_composite(gim, (cx, 146))
+        aod.alpha_composite(gim, (cx, 192))
         cx += gim.width + (gap_c if i in (1, 2) else gap_d)
 
     adm = sprite_metrics["date_aod"]
     aod_date_parts = [
-        (os.path.join(ASSETS_DIR, "date_aod", "wd_6.png"), adm["wd"]["6"]["w"], 14),
+        (os.path.join(ASSETS_DIR, "date_aod", "wd_6.png"), adm["wd"]["6"]["w"], 10),
         (os.path.join(ASSETS_DIR, "date_aod", "d_2.png"), adm["d"]["2"]["w"], 2),
-        (os.path.join(ASSETS_DIR, "date_aod", "d_8.png"), adm["d"]["8"]["w"], 14),
+        (os.path.join(ASSETS_DIR, "date_aod", "d_8.png"), adm["d"]["8"]["w"], 10),
         (os.path.join(ASSETS_DIR, "date_aod", "m_11.png"), adm["m"]["11"]["w"], 0),
     ]
     total_adw = sum(w + g for _, w, g in aod_date_parts)
     adx = round(240 - total_adw / 2.0)
     for p, w, g in aod_date_parts:
-        aod.alpha_composite(Image.open(p).convert("RGBA"), (adx, 300))
+        aod.alpha_composite(Image.open(p).convert("RGBA"), (adx, 294))
         adx += w + g
 
     aod_circ = Image.new("RGBA", (480, 480), (0, 0, 0, 0))

@@ -48,48 +48,48 @@ export const GLYPH_METRICS = {
   },
   "aod": {
     "0": {
-      "w": 92,
-      "h": 124
+      "w": 64,
+      "h": 80
     },
     "1": {
-      "w": 32,
-      "h": 124
+      "w": 20,
+      "h": 80
     },
     "2": {
-      "w": 92,
-      "h": 124
+      "w": 64,
+      "h": 80
     },
     "3": {
-      "w": 89,
-      "h": 124
+      "w": 63,
+      "h": 80
     },
     "4": {
-      "w": 86,
-      "h": 124
+      "w": 61,
+      "h": 80
     },
     "5": {
-      "w": 86,
-      "h": 124
+      "w": 61,
+      "h": 80
     },
     "6": {
-      "w": 89,
-      "h": 124
+      "w": 63,
+      "h": 80
     },
     "7": {
-      "w": 78,
-      "h": 124
+      "w": 56,
+      "h": 80
     },
     "8": {
-      "w": 92,
-      "h": 124
+      "w": 64,
+      "h": 80
     },
     "9": {
-      "w": 89,
-      "h": 124
+      "w": 63,
+      "h": 80
     },
     ":": {
-      "w": 31,
-      "h": 124
+      "w": 20,
+      "h": 80
     }
   },
   "lcd": {
@@ -385,31 +385,31 @@ export const GLYPH_METRICS = {
   "date_norm": {
     "wd": {
       "1": {
-        "w": 50,
+        "w": 62,
         "h": 22
       },
       "2": {
-        "w": 60,
+        "w": 48,
         "h": 22
       },
       "3": {
-        "w": 46,
+        "w": 59,
         "h": 22
       },
       "4": {
-        "w": 45,
+        "w": 53,
         "h": 22
       },
       "5": {
-        "w": 40,
+        "w": 37,
         "h": 22
       },
       "6": {
-        "w": 49,
+        "w": 48,
         "h": 22
       },
       "7": {
-        "w": 60,
+        "w": 52,
         "h": 22
       }
     },
@@ -457,7 +457,7 @@ export const GLYPH_METRICS = {
     },
     "m": {
       "1": {
-        "w": 47,
+        "w": 50,
         "h": 22
       },
       "2": {
@@ -469,7 +469,7 @@ export const GLYPH_METRICS = {
         "h": 22
       },
       "4": {
-        "w": 54,
+        "w": 53,
         "h": 22
       },
       "5": {
@@ -485,7 +485,7 @@ export const GLYPH_METRICS = {
         "h": 22
       },
       "8": {
-        "w": 56,
+        "w": 55,
         "h": 22
       },
       "9": {
@@ -501,7 +501,7 @@ export const GLYPH_METRICS = {
         "h": 22
       },
       "12": {
-        "w": 42,
+        "w": 48,
         "h": 22
       }
     }
@@ -509,124 +509,124 @@ export const GLYPH_METRICS = {
   "date_aod": {
     "wd": {
       "1": {
-        "w": 76,
-        "h": 32
+        "w": 60,
+        "h": 20
       },
       "2": {
-        "w": 92,
-        "h": 32
+        "w": 46,
+        "h": 20
       },
       "3": {
-        "w": 70,
-        "h": 32
+        "w": 57,
+        "h": 20
       },
       "4": {
-        "w": 68,
-        "h": 32
+        "w": 51,
+        "h": 20
       },
       "5": {
-        "w": 61,
-        "h": 32
+        "w": 35,
+        "h": 20
       },
       "6": {
-        "w": 75,
-        "h": 32
+        "w": 46,
+        "h": 20
       },
       "7": {
-        "w": 93,
-        "h": 32
+        "w": 50,
+        "h": 20
       }
     },
     "d": {
       "0": {
-        "w": 24,
-        "h": 32
+        "w": 15,
+        "h": 20
       },
       "1": {
-        "w": 16,
-        "h": 32
+        "w": 10,
+        "h": 20
       },
       "2": {
-        "w": 22,
-        "h": 32
+        "w": 14,
+        "h": 20
       },
       "3": {
-        "w": 21,
-        "h": 32
+        "w": 14,
+        "h": 20
       },
       "4": {
-        "w": 24,
-        "h": 32
+        "w": 16,
+        "h": 20
       },
       "5": {
-        "w": 21,
-        "h": 32
+        "w": 14,
+        "h": 20
       },
       "6": {
-        "w": 23,
-        "h": 32
+        "w": 15,
+        "h": 20
       },
       "7": {
-        "w": 23,
-        "h": 32
+        "w": 15,
+        "h": 20
       },
       "8": {
-        "w": 23,
-        "h": 32
+        "w": 15,
+        "h": 20
       },
       "9": {
-        "w": 23,
-        "h": 32
+        "w": 15,
+        "h": 20
       }
     },
     "m": {
       "1": {
-        "w": 72,
-        "h": 32
+        "w": 48,
+        "h": 20
       },
       "2": {
-        "w": 65,
-        "h": 32
+        "w": 41,
+        "h": 20
       },
       "3": {
-        "w": 92,
-        "h": 32
+        "w": 58,
+        "h": 20
       },
       "4": {
-        "w": 82,
-        "h": 32
+        "w": 51,
+        "h": 20
       },
       "5": {
-        "w": 89,
-        "h": 32
+        "w": 56,
+        "h": 20
       },
       "6": {
-        "w": 76,
-        "h": 32
+        "w": 48,
+        "h": 20
       },
       "7": {
-        "w": 68,
-        "h": 32
+        "w": 43,
+        "h": 20
       },
       "8": {
-        "w": 87,
-        "h": 32
+        "w": 53,
+        "h": 20
       },
       "9": {
-        "w": 68,
-        "h": 32
+        "w": 42,
+        "h": 20
       },
       "10": {
-        "w": 78,
-        "h": 32
+        "w": 49,
+        "h": 20
       },
       "11": {
-        "w": 87,
-        "h": 32
+        "w": 54,
+        "h": 20
       },
       "12": {
-        "w": 64,
-        "h": 32
+        "w": 46,
+        "h": 20
       }
     }
   },
@@ -638,78 +638,110 @@ export const DATA_FIELDS = [
   {
     "key": "hrv",
     "label": "HRV",
+    "labelSc": "HRV",
+    "labelTc": "HRV",
     "sample": "66"
   },
   {
     "key": "rhr",
     "label": "RHR",
+    "labelSc": "\u9759\u606f\u5fc3\u7387",
+    "labelTc": "\u975c\u606f\u5fc3\u7387",
     "sample": "44"
   },
   {
     "key": "bio",
-    "label": "BIO",
+    "label": "ENERGY",
+    "labelSc": "\u80fd\u91cf",
+    "labelTc": "\u80fd\u91cf",
     "sample": "55"
   },
   {
     "key": "pai",
     "label": "PAI",
+    "labelSc": "PAI",
+    "labelTc": "PAI",
     "sample": "84"
   },
   {
     "key": "steps",
-    "label": "STP",
+    "label": "STEPS",
+    "labelSc": "\u6b65\u6570",
+    "labelTc": "\u6b65\u6578",
     "sample": "8420"
   },
   {
     "key": "cal",
-    "label": "CAL",
+    "label": "KCAL",
+    "labelSc": "\u70ed\u91cf",
+    "labelTc": "\u71b1\u91cf",
     "sample": "420"
   },
   {
     "key": "dist",
     "label": "KM",
+    "labelSc": "\u8ddd\u79bb",
+    "labelTc": "\u8ddd\u96e2",
     "sample": "5.2"
   },
   {
     "key": "spo2",
     "label": "SPO2",
+    "labelSc": "\u8840\u6c27",
+    "labelTc": "\u8840\u6c27",
     "sample": "98%"
   },
   {
     "key": "alti",
     "label": "ALT",
+    "labelSc": "\u6d77\u62d4",
+    "labelTc": "\u6d77\u62d4",
     "sample": "120"
   },
   {
     "key": "batt",
-    "label": "BAT",
+    "label": "BATT",
+    "labelSc": "\u7535\u91cf",
+    "labelTc": "\u96fb\u91cf",
     "sample": "84%"
   }
 ]
 export const BAR_FIELDS = [
   {
     "key": "steps",
-    "label": "STEPS"
+    "label": "STEPS",
+    "labelSc": "\u6b65\u6570",
+    "labelTc": "\u6b65\u6578"
   },
   {
     "key": "cal",
-    "label": "KCAL"
+    "label": "KCAL",
+    "labelSc": "\u70ed\u91cf",
+    "labelTc": "\u71b1\u91cf"
   },
   {
     "key": "pai",
-    "label": "PAI"
+    "label": "PAI",
+    "labelSc": "PAI",
+    "labelTc": "PAI"
   },
   {
     "key": "dist",
-    "label": "DIST"
+    "label": "DIST",
+    "labelSc": "\u8ddd\u79bb",
+    "labelTc": "\u8ddd\u96e2"
   },
   {
     "key": "spo2",
-    "label": "SPO2"
+    "label": "SPO2",
+    "labelSc": "\u8840\u6c27",
+    "labelTc": "\u8840\u6c27"
   },
   {
     "key": "batt",
-    "label": "BATT"
+    "label": "BATT",
+    "labelSc": "\u7535\u91cf",
+    "labelTc": "\u96fb\u91cf"
   }
 ]
 export const RING_FIELDS = [
@@ -717,116 +749,154 @@ export const RING_FIELDS = [
     "key": "batt",
     "label": "BATT",
     "short": "BATT",
+    "labelSc": "\u7535\u91cf",
+    "labelTc": "\u96fb\u91cf",
     "sample": "82%"
   },
   {
     "key": "bio",
-    "label": "BIO",
-    "short": "BIO",
+    "label": "ENERGY",
+    "short": "ENG",
+    "labelSc": "\u80fd\u91cf",
+    "labelTc": "\u80fd\u91cf",
     "sample": "60"
   },
   {
     "key": "steps",
-    "label": "PASOS",
+    "label": "STEPS",
     "short": "STP",
+    "labelSc": "\u6b65\u6570",
+    "labelTc": "\u6b65\u6578",
     "sample": "8.4k"
   },
   {
     "key": "cal",
     "label": "KCAL",
     "short": "CAL",
+    "labelSc": "\u70ed\u91cf",
+    "labelTc": "\u71b1\u91cf",
     "sample": "420"
   },
   {
     "key": "pai",
     "label": "PAI",
     "short": "PAI",
+    "labelSc": "PAI",
+    "labelTc": "PAI",
     "sample": "215"
   },
   {
     "key": "dist",
     "label": "DIST",
     "short": "KM",
+    "labelSc": "\u8ddd\u79bb",
+    "labelTc": "\u8ddd\u96e2",
     "sample": "5.2"
   },
   {
     "key": "spo2",
     "label": "SPO2",
     "short": "O2",
+    "labelSc": "\u8840\u6c27",
+    "labelTc": "\u8840\u6c27",
     "sample": "98%"
   },
   {
     "key": "hr",
-    "label": "FC",
+    "label": "HR",
     "short": "BPM",
+    "labelSc": "\u5fc3\u7387",
+    "labelTc": "\u5fc3\u7387",
     "sample": "64"
   }
 ]
 export const PILL_FIELDS = [
   {
     "key": "hr",
-    "label": "FC",
+    "label": "HR",
     "unit": "BPM",
+    "labelSc": "\u5fc3\u7387",
+    "labelTc": "\u5fc3\u7387",
     "sample": "64"
   },
   {
     "key": "steps",
-    "label": "PASOS",
+    "label": "STEPS",
     "unit": "STP",
+    "labelSc": "\u6b65\u6570",
+    "labelTc": "\u6b65\u6578",
     "sample": "8420"
   },
   {
     "key": "cal",
     "label": "KCAL",
     "unit": "CAL",
+    "labelSc": "\u70ed\u91cf",
+    "labelTc": "\u71b1\u91cf",
     "sample": "420"
   },
   {
     "key": "dist",
     "label": "DIST",
     "unit": "KM",
+    "labelSc": "\u8ddd\u79bb",
+    "labelTc": "\u8ddd\u96e2",
     "sample": "5.2"
   },
   {
     "key": "pai",
     "label": "PAI",
     "unit": "PAI",
+    "labelSc": "PAI",
+    "labelTc": "PAI",
     "sample": "215"
   },
   {
     "key": "bio",
-    "label": "BIO",
-    "unit": "BIO",
+    "label": "ENERGY",
+    "unit": "ENG",
+    "labelSc": "\u80fd\u91cf",
+    "labelTc": "\u80fd\u91cf",
     "sample": "60"
   },
   {
     "key": "hrv",
     "label": "HRV",
     "unit": "MS",
+    "labelSc": "HRV",
+    "labelTc": "HRV",
     "sample": "38"
   },
   {
     "key": "rhr",
     "label": "RHR",
     "unit": "BPM",
+    "labelSc": "\u9759\u606f\u5fc3\u7387",
+    "labelTc": "\u975c\u606f\u5fc3\u7387",
     "sample": "52"
   },
   {
     "key": "spo2",
     "label": "SPO2",
     "unit": "%",
+    "labelSc": "\u8840\u6c27",
+    "labelTc": "\u8840\u6c27",
     "sample": "98"
   },
   {
     "key": "alti",
     "label": "ALT",
     "unit": "M",
+    "labelSc": "\u6d77\u62d4",
+    "labelTc": "\u6d77\u62d4",
     "sample": "120"
   },
   {
     "key": "batt",
-    "label": "BAT",
+    "label": "BATT",
     "unit": "%",
+    "labelSc": "\u7535\u91cf",
+    "labelTc": "\u96fb\u91cf",
     "sample": "82"
   }
 ]

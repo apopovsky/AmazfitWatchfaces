@@ -27,6 +27,15 @@ const DATA_FONT_TEMP = Array.from({ length: 10 }, (_, i) => `data/temp/${i}.png`
 const WEATHER_IMAGES = Array.from({ length: 29 }, (_, i) => `icons/weather/${i}.png`)
 const BATT_RING_IMAGES = Array.from({ length: 13 }, (_, i) => `batt_ring/${i}.png`)
 
+const WEATHER_TEXT_EN = [
+  'CLOUDY', 'SHOWER', 'SNOW', 'CLEAR', 'OVERCAST',
+  'L.RAIN', 'L.SNOW', 'RAIN', 'SNOW', 'H.SNOW',
+  'H.RAIN', 'SAND', 'SLEET', 'FOG', 'HAZE',
+  'STORM', 'BLIZZARD', 'DUST', 'RAIN', 'HAIL',
+  'STORM', 'STORM', 'SAND', 'SAND', 'STORM',
+  'CLOUDY', 'CLOUDY', 'RAIN', 'CLEAR',
+]
+
 const SYSTEM_FIELD_DT = {
   hrv: 'HRV',
   bio: 'BIO_CHARGE',
@@ -152,9 +161,9 @@ WatchFace({
         optional_types: DATA_FIELDS.map((f, idx) => ({
           type: base + idx,
           preview: `editor/field_${f.key}.png`,
-          title_en: `Dato ${slotIdx + 1}: ${f.label}`,
-          title_sc: `Dato ${slotIdx + 1}: ${f.label}`,
-          title_tc: `Dato ${slotIdx + 1}: ${f.label}`,
+          title_en: `Slot ${slotIdx + 1}: ${f.label}`,
+          title_sc: `数据${slotIdx + 1}: ${f.labelSc || f.label}`,
+          title_tc: `數據${slotIdx + 1}: ${f.labelTc || f.label}`,
         })),
         count: DATA_FIELDS.length,
         tips_BG: 'editor/tips.png',
@@ -177,9 +186,9 @@ WatchFace({
       optional_types: BAR_FIELDS.map((b, idx) => ({
         type: BAR_BASE + idx,
         preview: `editor/bar_${b.key}.png`,
-        title_en: `Barra: ${b.label}`,
-        title_sc: `Barra: ${b.label}`,
-        title_tc: `Barra: ${b.label}`,
+        title_en: `Bar: ${b.label}`,
+        title_sc: `进度条: ${b.labelSc || b.label}`,
+        title_tc: `進度條: ${b.labelTc || b.label}`,
       })),
       count: BAR_FIELDS.length,
       tips_BG: 'editor/tips.png',
@@ -201,9 +210,9 @@ WatchFace({
       optional_types: RING_FIELDS.map((r, idx) => ({
         type: RING_BASE + idx,
         preview: `editor/ring_${r.key}.png`,
-        title_en: `Anillo: ${r.label}`,
-        title_sc: `Anillo: ${r.label}`,
-        title_tc: `Anillo: ${r.label}`,
+        title_en: `Ring: ${r.label}`,
+        title_sc: `圆环: ${r.labelSc || r.label}`,
+        title_tc: `圓環: ${r.labelTc || r.label}`,
       })),
       count: RING_FIELDS.length,
       tips_BG: 'editor/tips.png',
@@ -225,9 +234,9 @@ WatchFace({
       optional_types: PILL_FIELDS.map((p, idx) => ({
         type: PILL_BASE + idx,
         preview: `editor/pill_${p.key}.png`,
-        title_en: `Inferior: ${p.label}`,
-        title_sc: `Inferior: ${p.label}`,
-        title_tc: `Inferior: ${p.label}`,
+        title_en: `Bottom: ${p.label}`,
+        title_sc: `底部: ${p.labelSc || p.label}`,
+        title_tc: `底部: ${p.labelTc || p.label}`,
       })),
       count: PILL_FIELDS.length,
       tips_BG: 'editor/tips.png',
@@ -267,28 +276,14 @@ WatchFace({
       show_level: showAod,
     })
 
-    // 3. Upper-Left Weather LCD Capsule (50x42 dark icon + larger tightly spaced °C temp dead-centered at cy=98)
-    const weatherDt = resolveDataType('WEATHER')
-    if (weatherDt !== undefined) {
-      ui.createWidget(W.IMG_LEVEL, {
-        x: 104,
-        y: 77,
-        w: 50,
-        h: 42,
-        image_array: WEATHER_IMAGES,
-        image_length: WEATHER_IMAGES.length,
-        type: weatherDt,
-        show_level: showNormal,
-      })
-    }
-
+    // 3. Upper-Left Weather LCD Capsule (temp dead-centered vertically on left + weather icon & condition stacked on right)
     const weatherCurDt = resolveDataType('WEATHER_CURRENT')
     if (weatherCurDt !== undefined) {
       const tempH = GLYPH_METRICS.temp_h || 30
       ui.createWidget(W.TEXT_IMG, {
-        x: 152,
+        x: 104,
         y: Math.round(98 - tempH / 2),
-        w: 108,
+        w: 104,
         h: tempH + 4,
         font_array: DATA_FONT_TEMP,
         negative_image: 'data/temp/minus.png',
@@ -302,6 +297,33 @@ WatchFace({
         show_level: showNormal,
       })
     }
+
+    const weatherDt = resolveDataType('WEATHER')
+    if (weatherDt !== undefined) {
+      ui.createWidget(W.IMG_LEVEL, {
+        x: 214,
+        y: 75,
+        w: 36,
+        h: 30,
+        image_array: WEATHER_IMAGES,
+        image_length: WEATHER_IMAGES.length,
+        type: weatherDt,
+        show_level: showNormal,
+      })
+    }
+
+    const weatherCondWidget = ui.createWidget(W.TEXT, {
+      x: 198,
+      y: 104,
+      w: 68,
+      h: 16,
+      text: 'CLEAR',
+      color: 0x1A2014,
+      text_size: 12,
+      align_h: ALIGN.CENTER_H,
+      align_v: ALIGN.CENTER_V,
+      show_level: showNormal,
+    })
 
     // 4. Configurable 7-Segment Horizontal Progress Bar (Default: STEPS) + Configurable Circular Ring (Default: BATT)
     const barLabelWidget = ui.createWidget(W.IMG, {
@@ -597,6 +619,7 @@ WatchFace({
     const paiSensor = safeCreateSensor(sensor.Pai)
     const spo2Sensor = safeCreateSensor(sensor.BloodOxygen)
     const baroSensor = safeCreateSensor(sensor.Barometer)
+    const weatherSensor = safeCreateSensor(sensor.Weather)
 
     const readSpo2Value = () => {
       if (!spo2Sensor) return 0
@@ -808,6 +831,46 @@ WatchFace({
       }
     }
 
+    const updateWeatherMeta = () => {
+      try {
+        const hour = timeSensor.getHours()
+        const curMin = hour * 60 + timeSensor.getMinutes()
+        let isNight = hour < 6 || hour >= 19
+        let condText = 'CLEAR'
+
+        if (weatherSensor) {
+          const info =
+            typeof weatherSensor.getForecast === 'function'
+              ? weatherSensor.getForecast()
+              : typeof weatherSensor.getForecastWeather === 'function'
+                ? weatherSensor.getForecastWeather()
+                : null
+
+          const fcList = info && info.forecastData && info.forecastData.data
+          if (Array.isArray(fcList) && fcList.length > 0) {
+            const idx = fcList[0].index
+            if (typeof idx === 'number' && idx >= 0 && idx < WEATHER_TEXT_EN.length) {
+              condText = WEATHER_TEXT_EN[idx]
+              if (idx >= 26 && idx <= 28) isNight = true
+            }
+          }
+
+          const tideList = info && info.tideData && info.tideData.data
+          if (Array.isArray(tideList) && tideList.length > 0) {
+            const sr = tideList[0].sunrise
+            const ss = tideList[0].sunset
+            if (sr && ss && typeof sr.hour === 'number' && typeof ss.hour === 'number') {
+              const srMin = sr.hour * 60 + (sr.minute || 0)
+              const ssMin = ss.hour * 60 + (ss.minute || 0)
+              isNight = curMin < srMin || curMin >= ssMin
+            }
+          }
+        }
+
+        weatherCondWidget.setProperty(PROP.TEXT, condText)
+      } catch (_e) {}
+    }
+
     const updateTime = () => {
       const hourFmt = timeSensor.getHourFormat()
       const rawHour = timeSensor.getFormatHour()
@@ -824,7 +887,8 @@ WatchFace({
       ]
 
       layoutGlyphRow(normalClockDigits, chars, 'clock', GLYPH_METRICS.normal, 220, 10, 10)
-      layoutGlyphRow(aodClockDigits, chars, 'clock_aod', GLYPH_METRICS.aod, 146, 12, 12)
+      layoutGlyphRow(aodClockDigits, chars, 'clock_aod', GLYPH_METRICS.aod, 220, 10, 10)
+      updateWeatherMeta()
     }
 
     const updateDate = () => {
@@ -850,11 +914,11 @@ WatchFace({
       const ad1 = am.d[dd[1]]
       const amo = am.m[String(mm)]
       layoutSpriteSeq(aodDateSprites, [
-        { src: `date_aod/wd_${wd}.png`, w: aw.w, h: aw.h, gap: 14 },
-        { src: `date_aod/d_${dd[0]}.png`, w: ad0.w, h: ad0.h, gap: 2 },
-        { src: `date_aod/d_${dd[1]}.png`, w: ad1.w, h: ad1.h, gap: 14 },
+        { src: `date_aod/wd_${wd}.png`, w: aw.w, h: aw.h, gap: 8 },
+        { src: `date_aod/d_${dd[0]}.png`, w: ad0.w, h: ad0.h, gap: 1 },
+        { src: `date_aod/d_${dd[1]}.png`, w: ad1.w, h: ad1.h, gap: 8 },
         { src: `date_aod/m_${mm}.png`, w: amo.w, h: amo.h, gap: 0 },
-      ], 240, 300)
+      ], 240, 183)
     }
 
     const readCurrentHeartRate = () => {

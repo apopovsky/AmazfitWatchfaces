@@ -2,94 +2,94 @@
 export const GLYPH_METRICS = {
   "normal": {
     "0": {
-      "w": 86,
-      "h": 112
+      "w": 74,
+      "h": 98
     },
     "1": {
-      "w": 54,
-      "h": 112
+      "w": 48,
+      "h": 98
     },
     "2": {
-      "w": 88,
-      "h": 112
+      "w": 75,
+      "h": 98
     },
     "3": {
-      "w": 87,
-      "h": 112
+      "w": 75,
+      "h": 98
     },
     "4": {
-      "w": 92,
-      "h": 112
+      "w": 79,
+      "h": 98
     },
     "5": {
-      "w": 88,
-      "h": 112
+      "w": 75,
+      "h": 98
     },
     "6": {
-      "w": 87,
-      "h": 112
+      "w": 75,
+      "h": 98
     },
     "7": {
-      "w": 85,
-      "h": 112
+      "w": 73,
+      "h": 98
     },
     "8": {
-      "w": 86,
-      "h": 112
+      "w": 74,
+      "h": 98
     },
     "9": {
-      "w": 87,
-      "h": 112
+      "w": 75,
+      "h": 98
     },
     ":": {
-      "w": 24,
-      "h": 112
+      "w": 20,
+      "h": 98
     }
   },
   "aod": {
     "0": {
-      "w": 86,
-      "h": 108
+      "w": 74,
+      "h": 98
     },
     "1": {
-      "w": 54,
-      "h": 108
+      "w": 48,
+      "h": 98
     },
     "2": {
-      "w": 88,
-      "h": 108
+      "w": 75,
+      "h": 98
     },
     "3": {
-      "w": 87,
-      "h": 108
+      "w": 75,
+      "h": 98
     },
     "4": {
-      "w": 92,
-      "h": 108
+      "w": 79,
+      "h": 98
     },
     "5": {
-      "w": 87,
-      "h": 108
+      "w": 75,
+      "h": 98
     },
     "6": {
-      "w": 87,
-      "h": 108
+      "w": 75,
+      "h": 98
     },
     "7": {
-      "w": 85,
-      "h": 108
+      "w": 73,
+      "h": 98
     },
     "8": {
-      "w": 86,
-      "h": 108
+      "w": 74,
+      "h": 98
     },
     "9": {
-      "w": 87,
-      "h": 108
+      "w": 75,
+      "h": 98
     },
     ":": {
-      "w": 24,
-      "h": 108
+      "w": 20,
+      "h": 98
     }
   }
 }
@@ -97,48 +97,64 @@ export const PALETTE = [
   {
     "key": "lavender",
     "name": "Lavender",
+    "nameSc": "\u85b0\u8863\u8349",
+    "nameTc": "\u85b0\u8863\u8349",
     "normalHex": 13018367,
     "aodHex": 9204662
   },
   {
     "key": "white",
     "name": "White",
+    "nameSc": "\u767d\u8272",
+    "nameTc": "\u767d\u8272",
     "normalHex": 16777215,
     "aodHex": 11513775
   },
   {
     "key": "mint",
     "name": "Mint",
+    "nameSc": "\u8584\u8377",
+    "nameTc": "\u8584\u8377",
     "normalHex": 3080102,
     "aodHex": 2143350
   },
   {
     "key": "cyan",
     "name": "Cyan",
+    "nameSc": "\u9752\u8272",
+    "nameTc": "\u9752\u8272",
     "normalHex": 2742783,
     "aodHex": 1874100
   },
   {
     "key": "blue",
     "name": "Blue",
+    "nameSc": "\u84dd\u8272",
+    "nameTc": "\u85cd\u8272",
     "normalHex": 1609983,
     "aodHex": 1337790
   },
   {
     "key": "orange",
     "name": "Orange",
+    "nameSc": "\u6a59\u8272",
+    "nameTc": "\u6a59\u8272",
     "normalHex": 16743960,
     "aodHex": 12147218
   },
   {
     "key": "amber",
     "name": "Amber",
+    "nameSc": "\u7425\u73c0",
+    "nameTc": "\u7425\u73c0",
     "normalHex": 16097816,
     "aodHex": 11498258
   },
   {
     "key": "red",
     "name": "Red",
+    "nameSc": "\u7ea2\u8272",
+    "nameTc": "\u7d05\u8272",
     "normalHex": 16731482,
     "aodHex": 12138305
   }
@@ -180,7 +196,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Solid",
     "normalSolid": true,
     "aodSolid": true,
-    "title": "Lavender: Solid"
+    "title": "Lavender: Solid",
+    "titleSc": "\u85b0\u8863\u8349: \u5b9e\u5fc3",
+    "titleTc": "\u85b0\u8863\u8349: \u5be6\u5fc3"
   },
   {
     "comboKey": "lavender_outline",
@@ -192,7 +210,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Outline",
     "normalSolid": false,
     "aodSolid": false,
-    "title": "Lavender: Outline"
+    "title": "Lavender: Outline",
+    "titleSc": "\u85b0\u8863\u8349: \u63cf\u8fb9",
+    "titleTc": "\u85b0\u8863\u8349: \u63cf\u908a"
   },
   {
     "comboKey": "lavender_on_solid_off_outline",
@@ -204,7 +224,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Sol/Out",
     "normalSolid": true,
     "aodSolid": false,
-    "title": "Lavender: Sol/Out"
+    "title": "Lavender: Sol/Out",
+    "titleSc": "\u85b0\u8863\u8349: \u5b9e\u5fc3/\u63cf\u8fb9",
+    "titleTc": "\u85b0\u8863\u8349: \u5be6\u5fc3/\u63cf\u908a"
   },
   {
     "comboKey": "lavender_on_outline_off_solid",
@@ -216,7 +238,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Out/Sol",
     "normalSolid": false,
     "aodSolid": true,
-    "title": "Lavender: Out/Sol"
+    "title": "Lavender: Out/Sol",
+    "titleSc": "\u85b0\u8863\u8349: \u63cf\u8fb9/\u5b9e\u5fc3",
+    "titleTc": "\u85b0\u8863\u8349: \u63cf\u908a/\u5be6\u5fc3"
   },
   {
     "comboKey": "white_solid",
@@ -228,7 +252,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Solid",
     "normalSolid": true,
     "aodSolid": true,
-    "title": "White: Solid"
+    "title": "White: Solid",
+    "titleSc": "\u767d\u8272: \u5b9e\u5fc3",
+    "titleTc": "\u767d\u8272: \u5be6\u5fc3"
   },
   {
     "comboKey": "white_outline",
@@ -240,7 +266,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Outline",
     "normalSolid": false,
     "aodSolid": false,
-    "title": "White: Outline"
+    "title": "White: Outline",
+    "titleSc": "\u767d\u8272: \u63cf\u8fb9",
+    "titleTc": "\u767d\u8272: \u63cf\u908a"
   },
   {
     "comboKey": "white_on_solid_off_outline",
@@ -252,7 +280,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Sol/Out",
     "normalSolid": true,
     "aodSolid": false,
-    "title": "White: Sol/Out"
+    "title": "White: Sol/Out",
+    "titleSc": "\u767d\u8272: \u5b9e\u5fc3/\u63cf\u8fb9",
+    "titleTc": "\u767d\u8272: \u5be6\u5fc3/\u63cf\u908a"
   },
   {
     "comboKey": "white_on_outline_off_solid",
@@ -264,7 +294,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Out/Sol",
     "normalSolid": false,
     "aodSolid": true,
-    "title": "White: Out/Sol"
+    "title": "White: Out/Sol",
+    "titleSc": "\u767d\u8272: \u63cf\u8fb9/\u5b9e\u5fc3",
+    "titleTc": "\u767d\u8272: \u63cf\u908a/\u5be6\u5fc3"
   },
   {
     "comboKey": "mint_solid",
@@ -276,7 +308,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Solid",
     "normalSolid": true,
     "aodSolid": true,
-    "title": "Mint: Solid"
+    "title": "Mint: Solid",
+    "titleSc": "\u8584\u8377: \u5b9e\u5fc3",
+    "titleTc": "\u8584\u8377: \u5be6\u5fc3"
   },
   {
     "comboKey": "mint_outline",
@@ -288,7 +322,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Outline",
     "normalSolid": false,
     "aodSolid": false,
-    "title": "Mint: Outline"
+    "title": "Mint: Outline",
+    "titleSc": "\u8584\u8377: \u63cf\u8fb9",
+    "titleTc": "\u8584\u8377: \u63cf\u908a"
   },
   {
     "comboKey": "mint_on_solid_off_outline",
@@ -300,7 +336,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Sol/Out",
     "normalSolid": true,
     "aodSolid": false,
-    "title": "Mint: Sol/Out"
+    "title": "Mint: Sol/Out",
+    "titleSc": "\u8584\u8377: \u5b9e\u5fc3/\u63cf\u8fb9",
+    "titleTc": "\u8584\u8377: \u5be6\u5fc3/\u63cf\u908a"
   },
   {
     "comboKey": "mint_on_outline_off_solid",
@@ -312,7 +350,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Out/Sol",
     "normalSolid": false,
     "aodSolid": true,
-    "title": "Mint: Out/Sol"
+    "title": "Mint: Out/Sol",
+    "titleSc": "\u8584\u8377: \u63cf\u8fb9/\u5b9e\u5fc3",
+    "titleTc": "\u8584\u8377: \u63cf\u908a/\u5be6\u5fc3"
   },
   {
     "comboKey": "cyan_solid",
@@ -324,7 +364,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Solid",
     "normalSolid": true,
     "aodSolid": true,
-    "title": "Cyan: Solid"
+    "title": "Cyan: Solid",
+    "titleSc": "\u9752\u8272: \u5b9e\u5fc3",
+    "titleTc": "\u9752\u8272: \u5be6\u5fc3"
   },
   {
     "comboKey": "cyan_outline",
@@ -336,7 +378,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Outline",
     "normalSolid": false,
     "aodSolid": false,
-    "title": "Cyan: Outline"
+    "title": "Cyan: Outline",
+    "titleSc": "\u9752\u8272: \u63cf\u8fb9",
+    "titleTc": "\u9752\u8272: \u63cf\u908a"
   },
   {
     "comboKey": "cyan_on_solid_off_outline",
@@ -348,7 +392,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Sol/Out",
     "normalSolid": true,
     "aodSolid": false,
-    "title": "Cyan: Sol/Out"
+    "title": "Cyan: Sol/Out",
+    "titleSc": "\u9752\u8272: \u5b9e\u5fc3/\u63cf\u8fb9",
+    "titleTc": "\u9752\u8272: \u5be6\u5fc3/\u63cf\u908a"
   },
   {
     "comboKey": "cyan_on_outline_off_solid",
@@ -360,7 +406,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Out/Sol",
     "normalSolid": false,
     "aodSolid": true,
-    "title": "Cyan: Out/Sol"
+    "title": "Cyan: Out/Sol",
+    "titleSc": "\u9752\u8272: \u63cf\u8fb9/\u5b9e\u5fc3",
+    "titleTc": "\u9752\u8272: \u63cf\u908a/\u5be6\u5fc3"
   },
   {
     "comboKey": "blue_solid",
@@ -372,7 +420,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Solid",
     "normalSolid": true,
     "aodSolid": true,
-    "title": "Blue: Solid"
+    "title": "Blue: Solid",
+    "titleSc": "\u84dd\u8272: \u5b9e\u5fc3",
+    "titleTc": "\u85cd\u8272: \u5be6\u5fc3"
   },
   {
     "comboKey": "blue_outline",
@@ -384,7 +434,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Outline",
     "normalSolid": false,
     "aodSolid": false,
-    "title": "Blue: Outline"
+    "title": "Blue: Outline",
+    "titleSc": "\u84dd\u8272: \u63cf\u8fb9",
+    "titleTc": "\u85cd\u8272: \u63cf\u908a"
   },
   {
     "comboKey": "blue_on_solid_off_outline",
@@ -396,7 +448,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Sol/Out",
     "normalSolid": true,
     "aodSolid": false,
-    "title": "Blue: Sol/Out"
+    "title": "Blue: Sol/Out",
+    "titleSc": "\u84dd\u8272: \u5b9e\u5fc3/\u63cf\u8fb9",
+    "titleTc": "\u85cd\u8272: \u5be6\u5fc3/\u63cf\u908a"
   },
   {
     "comboKey": "blue_on_outline_off_solid",
@@ -408,7 +462,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Out/Sol",
     "normalSolid": false,
     "aodSolid": true,
-    "title": "Blue: Out/Sol"
+    "title": "Blue: Out/Sol",
+    "titleSc": "\u84dd\u8272: \u63cf\u8fb9/\u5b9e\u5fc3",
+    "titleTc": "\u85cd\u8272: \u63cf\u908a/\u5be6\u5fc3"
   },
   {
     "comboKey": "orange_solid",
@@ -420,7 +476,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Solid",
     "normalSolid": true,
     "aodSolid": true,
-    "title": "Orange: Solid"
+    "title": "Orange: Solid",
+    "titleSc": "\u6a59\u8272: \u5b9e\u5fc3",
+    "titleTc": "\u6a59\u8272: \u5be6\u5fc3"
   },
   {
     "comboKey": "orange_outline",
@@ -432,7 +490,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Outline",
     "normalSolid": false,
     "aodSolid": false,
-    "title": "Orange: Outline"
+    "title": "Orange: Outline",
+    "titleSc": "\u6a59\u8272: \u63cf\u8fb9",
+    "titleTc": "\u6a59\u8272: \u63cf\u908a"
   },
   {
     "comboKey": "orange_on_solid_off_outline",
@@ -444,7 +504,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Sol/Out",
     "normalSolid": true,
     "aodSolid": false,
-    "title": "Orange: Sol/Out"
+    "title": "Orange: Sol/Out",
+    "titleSc": "\u6a59\u8272: \u5b9e\u5fc3/\u63cf\u8fb9",
+    "titleTc": "\u6a59\u8272: \u5be6\u5fc3/\u63cf\u908a"
   },
   {
     "comboKey": "orange_on_outline_off_solid",
@@ -456,7 +518,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Out/Sol",
     "normalSolid": false,
     "aodSolid": true,
-    "title": "Orange: Out/Sol"
+    "title": "Orange: Out/Sol",
+    "titleSc": "\u6a59\u8272: \u63cf\u8fb9/\u5b9e\u5fc3",
+    "titleTc": "\u6a59\u8272: \u63cf\u908a/\u5be6\u5fc3"
   },
   {
     "comboKey": "amber_solid",
@@ -468,7 +532,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Solid",
     "normalSolid": true,
     "aodSolid": true,
-    "title": "Amber: Solid"
+    "title": "Amber: Solid",
+    "titleSc": "\u7425\u73c0: \u5b9e\u5fc3",
+    "titleTc": "\u7425\u73c0: \u5be6\u5fc3"
   },
   {
     "comboKey": "amber_outline",
@@ -480,7 +546,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Outline",
     "normalSolid": false,
     "aodSolid": false,
-    "title": "Amber: Outline"
+    "title": "Amber: Outline",
+    "titleSc": "\u7425\u73c0: \u63cf\u8fb9",
+    "titleTc": "\u7425\u73c0: \u63cf\u908a"
   },
   {
     "comboKey": "amber_on_solid_off_outline",
@@ -492,7 +560,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Sol/Out",
     "normalSolid": true,
     "aodSolid": false,
-    "title": "Amber: Sol/Out"
+    "title": "Amber: Sol/Out",
+    "titleSc": "\u7425\u73c0: \u5b9e\u5fc3/\u63cf\u8fb9",
+    "titleTc": "\u7425\u73c0: \u5be6\u5fc3/\u63cf\u908a"
   },
   {
     "comboKey": "amber_on_outline_off_solid",
@@ -504,7 +574,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Out/Sol",
     "normalSolid": false,
     "aodSolid": true,
-    "title": "Amber: Out/Sol"
+    "title": "Amber: Out/Sol",
+    "titleSc": "\u7425\u73c0: \u63cf\u8fb9/\u5b9e\u5fc3",
+    "titleTc": "\u7425\u73c0: \u63cf\u908a/\u5be6\u5fc3"
   },
   {
     "comboKey": "red_solid",
@@ -516,7 +588,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Solid",
     "normalSolid": true,
     "aodSolid": true,
-    "title": "Red: Solid"
+    "title": "Red: Solid",
+    "titleSc": "\u7ea2\u8272: \u5b9e\u5fc3",
+    "titleTc": "\u7d05\u8272: \u5be6\u5fc3"
   },
   {
     "comboKey": "red_outline",
@@ -528,7 +602,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Outline",
     "normalSolid": false,
     "aodSolid": false,
-    "title": "Red: Outline"
+    "title": "Red: Outline",
+    "titleSc": "\u7ea2\u8272: \u63cf\u8fb9",
+    "titleTc": "\u7d05\u8272: \u63cf\u908a"
   },
   {
     "comboKey": "red_on_solid_off_outline",
@@ -540,7 +616,9 @@ export const CLOCK_COMBOS = [
     "styleName": "Sol/Out",
     "normalSolid": true,
     "aodSolid": false,
-    "title": "Red: Sol/Out"
+    "title": "Red: Sol/Out",
+    "titleSc": "\u7ea2\u8272: \u5b9e\u5fc3/\u63cf\u8fb9",
+    "titleTc": "\u7d05\u8272: \u5be6\u5fc3/\u63cf\u908a"
   },
   {
     "comboKey": "red_on_outline_off_solid",
@@ -552,58 +630,80 @@ export const CLOCK_COMBOS = [
     "styleName": "Out/Sol",
     "normalSolid": false,
     "aodSolid": true,
-    "title": "Red: Out/Sol"
+    "title": "Red: Out/Sol",
+    "titleSc": "\u7ea2\u8272: \u63cf\u8fb9/\u5b9e\u5fc3",
+    "titleTc": "\u7d05\u8272: \u63cf\u908a/\u5be6\u5fc3"
   }
 ]
 export const DATA_FIELDS = [
   {
     "key": "hrv",
     "label": "HRV",
+    "labelSc": "HRV",
+    "labelTc": "HRV",
     "sample": "66"
   },
   {
     "key": "rhr",
     "label": "RHR",
+    "labelSc": "\u9759\u606f\u5fc3\u7387",
+    "labelTc": "\u975c\u606f\u5fc3\u7387",
     "sample": "44"
   },
   {
     "key": "bio",
-    "label": "BIO",
+    "label": "ENERGY",
+    "labelSc": "\u80fd\u91cf",
+    "labelTc": "\u80fd\u91cf",
     "sample": "55"
   },
   {
     "key": "pai",
     "label": "PAI",
+    "labelSc": "PAI",
+    "labelTc": "PAI",
     "sample": "84"
   },
   {
     "key": "steps",
-    "label": "STP",
+    "label": "STEPS",
+    "labelSc": "\u6b65\u6570",
+    "labelTc": "\u6b65\u6578",
     "sample": "8420"
   },
   {
     "key": "cal",
-    "label": "CAL",
+    "label": "KCAL",
+    "labelSc": "\u70ed\u91cf",
+    "labelTc": "\u71b1\u91cf",
     "sample": "420"
   },
   {
     "key": "dist",
     "label": "KM",
+    "labelSc": "\u8ddd\u79bb",
+    "labelTc": "\u8ddd\u96e2",
     "sample": "5.2"
   },
   {
     "key": "spo2",
     "label": "SPO2",
+    "labelSc": "\u8840\u6c27",
+    "labelTc": "\u8840\u6c27",
     "sample": "98%"
   },
   {
     "key": "alti",
     "label": "ALT",
+    "labelSc": "\u6d77\u62d4",
+    "labelTc": "\u6d77\u62d4",
     "sample": "120"
   },
   {
     "key": "batt",
-    "label": "BAT",
+    "label": "BATT",
+    "labelSc": "\u7535\u91cf",
+    "labelTc": "\u96fb\u91cf",
     "sample": "64%"
   }
 ]

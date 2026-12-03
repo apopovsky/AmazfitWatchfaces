@@ -16,6 +16,15 @@ const DATA_FONT_HR = Array.from({ length: 10 }, (_, i) => `data/hr/${i}.png`)
 const DATA_FONT_TEMP = Array.from({ length: 10 }, (_, i) => `data/temp/${i}.png`)
 const WEATHER_IMAGES = Array.from({ length: 29 }, (_, i) => `icons/weather/${i}.png`)
 
+const WEATHER_TEXT_EN = [
+  'CLOUDY', 'SHOWER', 'SNOW', 'CLEAR', 'OVERCAST',
+  'L.RAIN', 'L.SNOW', 'RAIN', 'SNOW', 'H.SNOW',
+  'H.RAIN', 'SAND', 'SLEET', 'FOG', 'HAZE',
+  'STORM', 'BLIZZARD', 'DUST', 'RAIN', 'HAIL',
+  'STORM', 'STORM', 'SAND', 'SAND', 'STORM',
+  'CLOUDY', 'CLOUDY', 'RAIN', 'CLEAR',
+]
+
 const SYSTEM_FIELD_DT = {
   hrv: 'HRV',
   bio: 'BIO_CHARGE',
@@ -121,9 +130,9 @@ WatchFace({
         optional_types: DATA_FIELDS.map((f, idx) => ({
           type: base + idx,
           preview: `editor/field_${f.key}.png`,
-          title_en: `Dato ${slotIdx + 1}: ${f.label}`,
-          title_sc: `Dato ${slotIdx + 1}: ${f.label}`,
-          title_tc: `Dato ${slotIdx + 1}: ${f.label}`,
+          title_en: `Slot ${slotIdx + 1}: ${f.label}`,
+          title_sc: `数据${slotIdx + 1}: ${f.labelSc || f.label}`,
+          title_tc: `數據${slotIdx + 1}: ${f.labelTc || f.label}`,
         })),
         count: DATA_FIELDS.length,
         tips_BG: 'editor/tips.png',
@@ -160,14 +169,14 @@ WatchFace({
       show_level: showAod,
     })
 
-    // 3. YELLOW Zone: Upper-Left Weather LCD (38x32 dark icon + °C temp)
+    // 3. YELLOW Zone: Upper-Left Weather LCD (28x24 weather icon + temp + condition text)
     const weatherDt = resolveDataType('WEATHER')
     if (weatherDt !== undefined) {
       ui.createWidget(W.IMG_LEVEL, {
-        x: 116,
-        y: 85,
-        w: 38,
-        h: 32,
+        x: 122,
+        y: 81,
+        w: 28,
+        h: 24,
         image_array: WEATHER_IMAGES,
         image_length: WEATHER_IMAGES.length,
         type: weatherDt,
@@ -178,10 +187,10 @@ WatchFace({
     const weatherCurDt = resolveDataType('WEATHER_CURRENT')
     if (weatherCurDt !== undefined) {
       ui.createWidget(W.TEXT_IMG, {
-        x: 156,
-        y: 87,
-        w: 78,
-        h: 30,
+        x: 152,
+        y: 82,
+        w: 74,
+        h: 24,
         font_array: DATA_FONT_TEMP,
         negative_image: 'data/temp/minus.png',
         unit_en: 'data/temp/degc.png',
@@ -194,6 +203,19 @@ WatchFace({
         show_level: showNormal,
       })
     }
+
+    const weatherCondWidget = ui.createWidget(W.TEXT, {
+      x: 108,
+      y: 106,
+      w: 120,
+      h: 15,
+      text: 'CLEAR',
+      color: 0x222820,
+      text_size: 12,
+      align_h: ALIGN.CENTER_H,
+      align_v: ALIGN.CENTER_V,
+      show_level: showNormal,
+    })
 
     // 4. GREEN Zone: Circular Battery Radar Dial (146x146 at 253,79 -> center 326,152)
     const battDialWidget = ui.createWidget(W.IMG, {
@@ -383,6 +405,7 @@ WatchFace({
     const paiSensor = safeCreateSensor(sensor.Pai)
     const spo2Sensor = safeCreateSensor(sensor.BloodOxygen)
     const baroSensor = safeCreateSensor(sensor.Barometer)
+    const weatherSensor = safeCreateSensor(sensor.Weather)
 
     const formatSlotValue = (fieldKey) => {
       switch (fieldKey) {
@@ -533,6 +556,46 @@ WatchFace({
       }
     }
 
+    const updateWeatherMeta = () => {
+      try {
+        const hour = timeSensor.getHours()
+        const curMin = hour * 60 + timeSensor.getMinutes()
+        let isNight = hour < 6 || hour >= 19
+        let condText = 'CLEAR'
+
+        if (weatherSensor) {
+          const info =
+            typeof weatherSensor.getForecast === 'function'
+              ? weatherSensor.getForecast()
+              : typeof weatherSensor.getForecastWeather === 'function'
+                ? weatherSensor.getForecastWeather()
+                : null
+
+          const fcList = info && info.forecastData && info.forecastData.data
+          if (Array.isArray(fcList) && fcList.length > 0) {
+            const idx = fcList[0].index
+            if (typeof idx === 'number' && idx >= 0 && idx < WEATHER_TEXT_EN.length) {
+              condText = WEATHER_TEXT_EN[idx]
+              if (idx >= 26 && idx <= 28) isNight = true
+            }
+          }
+
+          const tideList = info && info.tideData && info.tideData.data
+          if (Array.isArray(tideList) && tideList.length > 0) {
+            const sr = tideList[0].sunrise
+            const ss = tideList[0].sunset
+            if (sr && ss && typeof sr.hour === 'number' && typeof ss.hour === 'number') {
+              const srMin = sr.hour * 60 + (sr.minute || 0)
+              const ssMin = ss.hour * 60 + (ss.minute || 0)
+              isNight = curMin < srMin || curMin >= ssMin
+            }
+          }
+        }
+
+        weatherCondWidget.setProperty(PROP.TEXT, condText)
+      } catch (_e) {}
+    }
+
     const updateTime = () => {
       const hourFmt = timeSensor.getHourFormat()
       const rawHour = timeSensor.getFormatHour()
@@ -553,7 +616,8 @@ WatchFace({
       ]
 
       layoutGlyphRow(normalClockDigits, chars, 'clock', GLYPH_METRICS.normal, 218, 250, 8, 8)
-      layoutGlyphRow(aodClockDigits, chars, 'clock_aod', GLYPH_METRICS.aod, 240, 146, 12, 12)
+      layoutGlyphRow(aodClockDigits, chars, 'clock_aod', GLYPH_METRICS.aod, 240, 192, 8, 8)
+      updateWeatherMeta()
     }
 
     const updateDate = () => {
@@ -586,11 +650,11 @@ WatchFace({
       const ad1 = am.d[dd[1]]
       const amo = am.m[String(mm)]
       layoutSpriteSeq(aodDateSprites, [
-        { src: `date_aod/wd_${wd}.png`, w: aw.w, h: aw.h, gap: 14 },
+        { src: `date_aod/wd_${wd}.png`, w: aw.w, h: aw.h, gap: 10 },
         { src: `date_aod/d_${dd[0]}.png`, w: ad0.w, h: ad0.h, gap: 2 },
-        { src: `date_aod/d_${dd[1]}.png`, w: ad1.w, h: ad1.h, gap: 14 },
+        { src: `date_aod/d_${dd[1]}.png`, w: ad1.w, h: ad1.h, gap: 10 },
         { src: `date_aod/m_${mm}.png`, w: amo.w, h: amo.h, gap: 0 },
-      ], 240, 300)
+      ], 240, 294)
     }
 
     const updateBattery = () => {
