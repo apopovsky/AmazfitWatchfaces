@@ -111,3 +111,9 @@ For detailed technical rules, firmware quirks, lifecycle management (`WIDGET_DEL
 - See the [Technical Development Guide](docs/DEVELOPMENT_GUIDE.md).
 - Antigravity / Gemini CLI workspace skill: [zepp-os-watchface](.gemini/skills/zepp-os-watchface/SKILL.md).
 
+## Support
+
+If you find this project useful, consider buying me a coffee!
+
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/apopovsky)
+[![Cafecito](https://img.shields.io/badge/Cafecito-Argentina-00A8E8?style=for-the-badge&logo=buymeacoffee&logoColor=white)](https://cafecito.app/apopovsky)
