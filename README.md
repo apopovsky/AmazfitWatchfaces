@@ -7,7 +7,7 @@ Custom Zepp OS watchfaces for **480×480 round Amazfit smartwatches** (Zepp OS 3
 | [TR3X Tactical](#tr3x-tactical) | [`wf-tactical-amber`](wf-tactical-amber) | 1.0.2 |
 | [TR3X Minimal](#tr3x-minimal) | [`wf-minimal-grid`](wf-minimal-grid) | 1.0.2 |
 | [TR3X Lavender](#tr3x-lavender) | [`wf-dual-lavender`](wf-dual-lavender) | 2.0.2 |
-| [TR3X World Timer](#tr3x-world-timer) | [`wf-world-timer`](wf-world-timer) | 1.5.2 |
+| [TR3X World Timer](#tr3x-world-timer) | [`wf-world-timer`](wf-world-timer) | 1.5.3 |
 | [TR3X Illuminator](#tr3x-illuminator) | [`wf-illuminator`](wf-illuminator) | 1.0.3 |
 
 ## How to install (QR)

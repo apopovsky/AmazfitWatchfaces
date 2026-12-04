@@ -281,9 +281,9 @@ WatchFace({
     if (weatherCurDt !== undefined) {
       const tempH = GLYPH_METRICS.temp_h || 30
       ui.createWidget(W.TEXT_IMG, {
-        x: 104,
+        x: 110,
         y: Math.round(98 - tempH / 2),
-        w: 104,
+        w: 100,
         h: tempH + 4,
         font_array: DATA_FONT_TEMP,
         negative_image: 'data/temp/minus.png',
@@ -887,7 +887,7 @@ WatchFace({
       ]
 
       layoutGlyphRow(normalClockDigits, chars, 'clock', GLYPH_METRICS.normal, 220, 10, 10)
-      layoutGlyphRow(aodClockDigits, chars, 'clock_aod', GLYPH_METRICS.aod, 220, 10, 10)
+      layoutGlyphRow(aodClockDigits, chars, 'clock_aod', GLYPH_METRICS.aod, 205, 8, 8)
       updateWeatherMeta()
     }
 
@@ -914,11 +914,11 @@ WatchFace({
       const ad1 = am.d[dd[1]]
       const amo = am.m[String(mm)]
       layoutSpriteSeq(aodDateSprites, [
-        { src: `date_aod/wd_${wd}.png`, w: aw.w, h: aw.h, gap: 8 },
-        { src: `date_aod/d_${dd[0]}.png`, w: ad0.w, h: ad0.h, gap: 1 },
-        { src: `date_aod/d_${dd[1]}.png`, w: ad1.w, h: ad1.h, gap: 8 },
+        { src: `date_aod/wd_${wd}.png`, w: aw.w, h: aw.h, gap: 10 },
+        { src: `date_aod/d_${dd[0]}.png`, w: ad0.w, h: ad0.h, gap: 2 },
+        { src: `date_aod/d_${dd[1]}.png`, w: ad1.w, h: ad1.h, gap: 10 },
         { src: `date_aod/m_${mm}.png`, w: amo.w, h: amo.h, gap: 0 },
-      ], 240, 183)
+      ], 240, 154)
     }
 
     const readCurrentHeartRate = () => {

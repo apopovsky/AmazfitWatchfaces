@@ -5,8 +5,8 @@
     "appName": "TR3X World Timer",
     "appType": "watchface",
     "version": {
-      "code": 10,
-      "name": "1.5.2"
+      "code": 11,
+      "name": "1.5.3"
     },
     "icon": "icon.png",
     "vender": "apopo",

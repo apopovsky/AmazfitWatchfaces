@@ -898,7 +898,7 @@ def generate_clock_glyphs():
         im_norm.save(os.path.join(norm_dir, fname))
         metrics["normal"][ch] = {"w": im_norm.width, "h": im_norm.height}
 
-        im_aod = render_7seg_glyph(ch, AOD_WHITE + (255,), target_h=80, digit_w=55, thick_ratio=0.195, slant=0.095)
+        im_aod = render_7seg_glyph(ch, AOD_WHITE + (255,), target_h=110, digit_w=68, thick_ratio=0.142, slant=0.095)
         im_aod.save(os.path.join(aod_dir, fname))
         metrics["aod"][ch] = {"w": im_aod.width, "h": im_aod.height}
 
@@ -1158,7 +1158,7 @@ def generate_data_and_text_sprites():
     # 6. Normal & AOD Unified English Date Sprite Sets (date_norm/ & date_aod/)
     for folder, rgb, size_px, stroke_px, use_sh in [
         ("date_norm", LCD_INK, 24, 0.42, True),
-        ("date_aod", AOD_WHITE, 24, 0.42, False),
+        ("date_aod", AOD_WHITE, 32, 0.52, False),
     ]:
         ddir = os.path.join(ASSETS_DIR, folder)
         ensure_dir(ddir)
@@ -1752,7 +1752,7 @@ def generate_previews_and_icon(bg_img, clock_metrics, sprite_metrics):
     td = Image.open(os.path.join(ASSETS_DIR, "data", "temp", "degc.png")).convert("RGBA")
     ty = round(98 - sprite_metrics["temp_h"] / 2.0)
     total_tw = t2.width + t4.width + td.width + 2
-    tx = round(156 - total_tw / 2.0)
+    tx = round(160 - total_tw / 2.0)
     for tim in (t2, t4, td):
         norm.alpha_composite(tim, (tx, ty))
         tx += tim.width + 1
@@ -1835,29 +1835,29 @@ def generate_previews_and_icon(bg_img, clock_metrics, sprite_metrics):
     norm_circ.save(os.path.join(PREVIEW_DIR, "preview_normal.png"))
     norm_circ.resize((324, 324), Image.Resampling.LANCZOS).save(os.path.join(ASSETS_DIR, "icon.png"))
 
-    # AOD Preview (10:09 + MON 30 NOV, identical position to Normal mode for zero visual jump)
+    # AOD Preview (10:09 + MON 30 NOV, scaled symmetrically from Normal center cy=260 for harmonious transition)
     aod = Image.new("RGBA", (480, 480), (0, 0, 0, 255))
     aod_chars = ["1", "0", ":", "0", "9"]
-    gap_d, gap_c = 10, 10
+    gap_d, gap_c = 8, 8
     total_w = sum(clock_metrics["aod"][c]["w"] for c in aod_chars) + gap_d * 2 + gap_c * 2
     cx = round((480 - total_w) / 2)
     for i, c in enumerate(aod_chars):
         fn = "colon.png" if c == ":" else f"{c}.png"
         gim = Image.open(os.path.join(ASSETS_DIR, "clock_aod", fn)).convert("RGBA")
-        aod.alpha_composite(gim, (cx, 220))
+        aod.alpha_composite(gim, (cx, 205))
         cx += gim.width + (gap_c if i in (1, 2) else gap_d)
 
     adm = sprite_metrics["date_aod"]
     aod_date_parts = [
-        (os.path.join(ASSETS_DIR, "date_aod", "wd_1.png"), adm["wd"]["1"]["w"], 8),
-        (os.path.join(ASSETS_DIR, "date_aod", "d_3.png"), adm["d"]["3"]["w"], 1),
-        (os.path.join(ASSETS_DIR, "date_aod", "d_0.png"), adm["d"]["0"]["w"], 8),
+        (os.path.join(ASSETS_DIR, "date_aod", "wd_1.png"), adm["wd"]["1"]["w"], 10),
+        (os.path.join(ASSETS_DIR, "date_aod", "d_3.png"), adm["d"]["3"]["w"], 2),
+        (os.path.join(ASSETS_DIR, "date_aod", "d_0.png"), adm["d"]["0"]["w"], 10),
         (os.path.join(ASSETS_DIR, "date_aod", "m_11.png"), adm["m"]["11"]["w"], 0),
     ]
     total_adw = sum(w + g for _, w, g in aod_date_parts)
     adx = round(240 - total_adw / 2.0)
     for p, w, g in aod_date_parts:
-        aod.alpha_composite(Image.open(p).convert("RGBA"), (adx, 183))
+        aod.alpha_composite(Image.open(p).convert("RGBA"), (adx, 154))
         adx += w + g
 
     aod_circ = Image.new("RGBA", (480, 480), (0, 0, 0, 0))
