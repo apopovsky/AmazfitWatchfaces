@@ -9,6 +9,7 @@ Custom Zepp OS watchfaces for **480×480 round Amazfit smartwatches** (Zepp OS 3
 | [TR3X Lavender](#tr3x-lavender) | [`wf-dual-lavender`](wf-dual-lavender) | 2.0.2 |
 | [TR3X World Timer](#tr3x-world-timer) | [`wf-world-timer`](wf-world-timer) | 1.5.3 |
 | [TR3X Illuminator](#tr3x-illuminator) | [`wf-illuminator`](wf-illuminator) | 1.0.3 |
+| [TR3X Alpine](#tr3x-alpine) | [`wf-alpine`](wf-alpine) | 1.0.1 |
 
 ## How to install (QR)
 
@@ -61,6 +62,17 @@ Classic retro digital round layout with ribbed dark faceplate, upper-left weathe
 **Customizable on the watch:** 4 biometric data slots in the 2×2 grid (`HRV`, `RHR`, `ENERGY`, `PAI`, `STEPS`, `KCAL`, `KM`, `SPO2`, `ALT`, `BATT`).
 
 <img src="docs/illuminator_preview.png" width="460" alt="TR3X Illuminator preview"> <img src="docs/illuminator_qr.png" width="240" alt="TR3X Illuminator install QR">
+
+## TR3X Alpine
+
+High-contrast outdoor expedition digital layout with pure black AMOLED canvas, localized date with accent day highlight (`MON 20 OCT`), low / current / high temperature strip (`°C`/`°F` auto), squarish-rounded **Bai Jamjuree** hero digits with subtle silver sheen, 3 customizable metric columns (default **Sunrise · Altitude · Sunset**), horizontal battery indicator, and ultra-low OPR outlined AOD (`2.8%` on `10:09`, `3.6%` max on `88:88`).
+- **Supported devices (`480×480` round, Zepp OS 3.6+):** Amazfit T-Rex 3 Pro (48mm), T-Rex Ultra 2, T-Rex 3, Balance, Balance 2, Balance 2 XT, Balance 3, Balance 3 Ti, Balance Ultra, Cheetah Pro, Cheetah Pro Kelvin Kiptum, Cheetah 2 Ultra, Active Max.
+- **QR valid until:** **2026-12-14**
+- **Customizable on the watch:**
+  - **Accent color:** Alpine Red (`#E02204`), Signal Orange, Summit Amber, Glacier Cyan, Trail Lime, Pure White.
+  - **3 bottom metric slots:** `Sunrise`, `Altitude`, `Sunset`, `Heart Rate`, `Steps`, `Calories`, `Distance`, `HRV`, `Resting HR`, `Energy`, `PAI`, `SpO2`, `Pressure`.
+
+<img src="docs/alpine_preview.png" width="320" alt="TR3X Alpine preview"> <img src="docs/alpine_qr.png" width="260" alt="TR3X Alpine install QR">
 
 ---
 
