@@ -18,11 +18,13 @@ Custom Zepp OS watchfaces for **480×480 round Amazfit smartwatches** (Zepp OS 3
 3. Scan the QR of the watchface you want.
 
 > [!NOTE]
-> These are Zepp **multi-device preview QR codes**, and they expire about 7 days after they're generated. All QRs below were refreshed on **2026-12-03** and are valid until **2026-12-10** across all 13 supported `480×480` round models. If a QR has expired, open an issue or build the face yourself (see [Build from source](#build-from-source)). TR3X Tactical has also been submitted to the Zepp store.
+> These are Zepp **multi-device preview QR codes**, and they expire about 7 days after they're generated. All QRs below were refreshed on **2026-12-03** and are valid until **2026-12-10** across all 13 supported `480×480` round models. If a QR has expired, open an issue or build the face yourself (see [Build from source](#build-from-source)).
 
 ---
 
 ## TR3X Tactical
+
+**Available in the Zepp Watch Face Store.** In the Zepp app, go to **Profile → your paired watch → Watch Faces**, select **TR3X Tactical**, and sync it to your watch. Developer Mode isn't needed for the store version; the QR below is an optional developer preview.
 
 Tactical bezel dashboard: 60-tick ring, 10-segment battery arc, HRV / RHR / BioCharge / PAI in two beveled boxes, weather, live heart rate with sparkline.
 **Customizable on the watch:** accent color (bezel, battery, boxes, labels) and minutes color.
