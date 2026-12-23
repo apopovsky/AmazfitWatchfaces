@@ -2,24 +2,26 @@
 
 Custom Zepp OS watchfaces for **480×480 round Amazfit smartwatches** (Zepp OS 3.6+: T-Rex 3 Pro 48mm, T-Rex Ultra 2, T-Rex 3, Balance / 2 / 2 XT / 3 / 3 Ti / Ultra, Cheetah Pro / Kelvin Kiptum / 2 Ultra, Active Max), written in JavaScript (`@zos/ui`, `@zos/sensor`) with assets generated in Python/Pillow.
 
-| Watchface | Folder | Version |
-|---|---|---|
-| [TR3X Tactical](#tr3x-tactical) | [`wf-tactical-amber`](wf-tactical-amber) | 1.0.2 |
-| [TR3X Minimal](#tr3x-minimal) | [`wf-minimal-grid`](wf-minimal-grid) | 1.0.2 |
-| [TR3X Lavender](#tr3x-lavender) | [`wf-dual-lavender`](wf-dual-lavender) | 2.0.2 |
-| [TR3X World Timer](#tr3x-world-timer) | [`wf-world-timer`](wf-world-timer) | 1.5.3 |
-| [TR3X Illuminator](#tr3x-illuminator) | [`wf-illuminator`](wf-illuminator) | 1.0.3 |
-| [TR3X Alpine](#tr3x-alpine) | [`wf-alpine`](wf-alpine) | 1.0.1 |
-| [Tag Carrera](#tag-carrera) | [`wf-tag-carrera`](wf-tag-carrera) | 1.1.0 |
+| Watchface | Folder | Version | Permanent QR |
+|---|---|---|---|
+| [TR3X Tactical](#tr3x-tactical) | [`wf-tactical-amber`](wf-tactical-amber) | 2.0.0 | [Install](https://apopovsky.github.io/AmazfitWatchfaces/#tactical) |
+| [TR3X Minimal](#tr3x-minimal) | [`wf-minimal-grid`](wf-minimal-grid) | 2.0.0 | [Install](https://apopovsky.github.io/AmazfitWatchfaces/#minimal) |
+| [TR3X Lavender](#tr3x-lavender) | [`wf-dual-lavender`](wf-dual-lavender) | 2.0.2 | [Install](https://apopovsky.github.io/AmazfitWatchfaces/#lavender) |
+| [TR3X World Timer](#tr3x-world-timer) | [`wf-world-timer`](wf-world-timer) | 1.5.4 | [Install](https://apopovsky.github.io/AmazfitWatchfaces/#world-timer) |
+| [TR3X Illuminator](#tr3x-illuminator) | [`wf-illuminator`](wf-illuminator) | 1.0.4 | [Install](https://apopovsky.github.io/AmazfitWatchfaces/#illuminator) |
+| [TR3X Alpine](#tr3x-alpine) | [`wf-alpine`](wf-alpine) | 1.0.1 | [Install](https://apopovsky.github.io/AmazfitWatchfaces/#alpine) |
+| [Tag Carrera](#tag-carrera) | [`wf-tag-carrera`](wf-tag-carrera) | 1.1.0 | [Install](https://apopovsky.github.io/AmazfitWatchfaces/#tag-carrera) |
 
-## How to install (QR)
+## How to install (Permanent QR)
+
+> [!TIP]
+> **Use the interactive installer page (never expires):** **[apopovsky.github.io/AmazfitWatchfaces](https://apopovsky.github.io/AmazfitWatchfaces/)**
+> It lets you pick your watch chip group (**ZPS**: T-Rex 3 / T-Rex 3 Pro 48mm / T-Rex Ultra 2 / Balance 2+ / Cheetah 2 Ultra / Active Max, or **NXP**: Balance 1 / Cheetah Pro) and scan a permanent `zpkd1://` QR code.
 
 1. In the **Zepp app**, enable Developer Mode: *Profile → Settings → About* and tap the Zepp logo 7 times.
 2. Go to *Profile → your Amazfit watch → Developer Mode → Scan*.
-3. Scan the QR of the watchface you want.
-
-> [!NOTE]
-> These are Zepp **multi-device preview QR codes**, and they expire about 7 days after they're generated. All QRs below were refreshed on **2026-12-03** and are valid until **2026-12-10** across all 13 supported `480×480` round models. If a QR has expired, open an issue or build the face yourself (see [Build from source](#build-from-source)).
+3. Scan the QR of the watchface you want (the QR codes embedded below target **ZPS** watches; for **NXP** watches like Balance 1 / Cheetah Pro, use the [GitHub Pages installer](https://apopovsky.github.io/AmazfitWatchfaces/)).
+4. **iOS users:** Scan the QR live from another screen with your camera instead of importing a screenshot from Photos.
 
 ---
 
@@ -50,7 +52,7 @@ Thin side arcs for steps (left) and calories (right), battery capsule, date, wea
 
 Retro olive-LCD dashboard with a 3-tier sculpted pebbled resin bezel, machined 3D Phillips screws, dual-lit metallic SDF cavity rims, curved 3D metallic title, weather capsule with condition text & night status, 12-segment circular ring gauge, 7-segment progress bar, 4 biometric slots (`HRV | RHR | ENERGY | PAI`), compact bottom metric pill, and low-OPR white 7-segment AOD.
 - **Supported devices (`480×480` round, Zepp OS 3.6+):** Amazfit T-Rex 3 Pro (48mm), T-Rex Ultra 2, T-Rex 3, Balance, Balance 2, Balance 2 XT, Balance 3, Balance 3 Ti, Balance Ultra, Cheetah Pro, Cheetah Pro Kelvin Kiptum, Cheetah 2 Ultra, Active Max.
-- **QR valid until:** **2026-12-10**
+- **Permanent QR & downloads:** [GitHub Pages](https://apopovsky.github.io/AmazfitWatchfaces/#world-timer) · [AmazfitWatchfaces (T-Rex 3 Pro 48mm)](https://amazfitwatchfaces.com/t-rex/view/20296) · [AmazfitWatchfaces (T-Rex 3)](https://amazfitwatchfaces.com/t-rex/view/20297)
 - **Customizable on the watch (7 widgets):**
   - 12-segment circular ring gauge (`BATT`, `ENERGY`, `STEPS`, `KCAL`, `PAI`, `DIST`, `SPO2`, `HR`)
   - 7-segment progress bar (`STEPS`, `KCAL`, `PAI`, `DIST`, `SPO2`, `BATT`)
@@ -70,7 +72,7 @@ Classic retro digital round layout with ribbed dark faceplate, upper-left weathe
 
 High-contrast outdoor expedition digital layout with pure black AMOLED canvas, localized date with accent day highlight (`MON 20 OCT`), low / current / high temperature strip (`°C`/`°F` auto), squarish-rounded **Bai Jamjuree** hero digits with subtle silver sheen, 3 customizable metric columns (default **Sunrise · Altitude · Sunset**), horizontal battery indicator, and ultra-low OPR outlined AOD (`2.8%` on `10:09`, `3.6%` max on `88:88`).
 - **Supported devices (`480×480` round, Zepp OS 3.6+):** Amazfit T-Rex 3 Pro (48mm), T-Rex Ultra 2, T-Rex 3, Balance, Balance 2, Balance 2 XT, Balance 3, Balance 3 Ti, Balance Ultra, Cheetah Pro, Cheetah Pro Kelvin Kiptum, Cheetah 2 Ultra, Active Max.
-- **QR valid until:** **2026-12-14**
+- **Permanent QR:** [GitHub Pages](https://apopovsky.github.io/AmazfitWatchfaces/#alpine)
 - **Customizable on the watch:**
   - **Accent color:** Alpine Red (`#E02204`), Signal Orange, Summit Amber, Glacier Cyan, Trail Lime, Pure White.
   - **3 bottom metric slots:** `Sunrise`, `Altitude`, `Sunset`, `Heart Rate`, `Steps`, `Calories`, `Distance`, `HRV`, `Resting HR`, `Energy`, `PAI`, `SpO2`, `Pressure`.

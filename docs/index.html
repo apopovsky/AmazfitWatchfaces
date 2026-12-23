@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Amazfit Watchfaces – Permanent QR Installer (TR3X Series)</title>
+  <style>
+    :root {
+      --bg-light: #f6f7f9;
+      --bg-dark: #0e1116;
+      --surface-light: #ffffff;
+      --surface-dark: #161b22;
+      --border-light: #d8dee4;
+      --border-dark: #2c3440;
+      --text-light: #1b222c;
+      --text-dark: #e6edf3;
+      --muted-light: #57606a;
+      --muted-dark: #8b949e;
+      --accent-light: #0969da;
+      --accent-dark: #58a6ff;
+      --accent-bg-light: #ddf4ff;
+      --accent-bg-dark: #132a46;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --border: var(--border-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --accent: var(--accent-light);
+      --accent-bg: var(--accent-bg-light);
+
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --border: var(--border-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --accent-bg: var(--accent-bg-dark);
+      }
+    }
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-bg: light-dark(var(--accent-bg-light), var(--accent-bg-dark));
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px 56px;
+    }
+    header {
+      margin-bottom: 24px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      max-width: 760px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+    .steps {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+    .steps li { margin: 4px 0; }
+    .tip {
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--accent-bg);
+      font-size: 0.92rem;
+    }
+    .arch-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .arch-btn {
+      flex: 1 1 260px;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .arch-btn strong { display: block; font-size: 0.98rem; }
+    .arch-btn span { display: block; font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
+    .arch-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-margin-top: 20px;
+    }
+    .card:target {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .card-head h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+    .card-head h2 a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .card-head h2 a:hover { text-decoration: underline; }
+    .badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .tagline {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .media-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+    .preview-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .preview-wrap img {
+      width: 100%;
+      max-width: 210px;
+      height: auto;
+      border-radius: 12px;
+      display: block;
+    }
+    .qr-wrap {
+      background: #ffffff;
+      color: #111111;
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      border: 1px solid #e2e6ea;
+    }
+    .qr-wrap img {
+      width: 100%;
+      max-width: 190px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      image-rendering: pixelated;
+    }
+    .qr-arch-label {
+      display: block;
+      margin-top: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #333333;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+    }
+    .btn-copy, .btn-link {
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-copy:hover, .btn-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .meta-links {
+      margin: 0;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+    .meta-links a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .meta-links a:hover { text-decoration: underline; }
+    footer {
+      margin-top: 36px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    footer a { color: var(--accent); }
+    @media (max-width: 460px) {
+      .media-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Amazfit Watchfaces – Permanent QR Installer</h1>
+      <p class="subtitle">
+        Free, open-source Zepp OS 3.6+ watchfaces for <strong>480×480 round Amazfit watches</strong>.
+        Self-hosted <code>zpkd1://</code> QR codes that <strong>never expire</strong>.
+      </p>
+    </header>
+
+    <section class="panel">
+      <strong>How to install (Zepp App Developer Mode)</strong>
+      <ol class="steps">
+        <li>Open the <strong>Zepp App</strong> → <em>Profile → Settings → About</em> and tap the Zepp logo <strong>7 times</strong> to unlock Developer Mode.</li>
+        <li>Select your watch model group below so the QR matches your watch chip.</li>
+        <li>In Zepp App, go to <em>Profile → your watch → Developer Mode → Scan</em> and scan the QR code below.</li>
+      </ol>
+      <p class="tip">
+        <strong>iOS tip:</strong> Scan the QR code live from another screen with your camera instead of importing a screenshot from Photos (recent Zepp iOS builds can show <em>"Download failed"</em> when picking from the gallery).
+      </p>
+
+      <div class="arch-bar" role="group" aria-label="Watch chip architecture">
+        <button type="button" class="arch-btn" data-arch="zps" aria-pressed="true">
+          <strong>ZPS Watches (Default)</strong>
+          <span>T-Rex 3 Pro (48mm), T-Rex 3, T-Rex Ultra 2, Balance 2 / 2 XT / 3 / 3 Ti / Ultra, Cheetah 2 Ultra, Active Max</span>
+        </button>
+        <button type="button" class="arch-btn" data-arch="nxp" aria-pressed="false">
+          <strong>NXP Watches</strong>
+          <span>Balance (1st gen), Cheetah Pro, Cheetah Pro Kelvin Kiptum</span>
+        </button>
+      </div>
+    </section>
+
+    <main class="grid">
+      <article class="card" id="world-timer">
+        <div class="card-head">
+          <h2><a href="#world-timer">TR3X World Timer</a></h2>
+          <span class="badge">v1.5.4</span>
+        </div>
+        <p class="tagline">Retro olive-LCD tactical dashboard with 3D resin bezel, 7 customizable widgets, weather capsule &amp; white 7-segment AOD.</p>
+        <div class="media-row">
+          <div class="preview-wrap">
+            <img src="world_timer_preview.png" alt="TR3X World Timer preview" loading="lazy">
+          </div>
+          <div class="qr-wrap">
+            <img class="qr-img" src="qr/world-timer-zps.png" data-zps="qr/world-timer-zps.png" data-nxp="qr/world-timer-nxp.png" alt="TR3X World Timer permanent install QR" width="200" height="200" loading="lazy">
+            <span class="qr-arch-label">ZPS (T-Rex 3 / Balance 2+)</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-copy" data-zps="zpkd1://apopovsky.github.io/AmazfitWatchfaces/packages/world-timer-zps.zpk" data-nxp="zpkd1://apopovsky.github.io/AmazfitWatchfaces/packages/world-timer-nxp.zpk">Copy zpkd1:// link</button>
+          <a class="btn-link dl-link" href="packages/world-timer-zps.zpk" data-zps="packages/world-timer-zps.zpk" data-nxp="packages/world-timer-nxp.zpk" download>Download .zpk</a>
+          <a class="btn-link" href="https://github.com/apopovsky/AmazfitWatchfaces/tree/main/wf-world-timer" target="_blank" rel="noopener">Source</a>
+        </div>
+        <p class="meta-links">AmazfitWatchfaces: <a href="https://amazfitwatchfaces.com/t-rex/view/20296" target="_blank" rel="noopener">T-Rex 3 Pro 48mm</a> · <a href="https://amazfitwatchfaces.com/t-rex/view/20297" target="_blank" rel="noopener">T-Rex 3</a></p>
+      </article>
+      <article class="card" id="tag-carrera">
+        <div class="card-head">
+          <h2><a href="#tag-carrera">Tag Carrera</a></h2>
+          <span class="badge">v1.1.0</span>
+        </div>
+        <p class="tagline">Analog Glassbox chronograph with 10 dial colorways, faceted metallic hands, 2 customizable biometric subdials &amp; 2.5% OPR AOD.</p>
+        <div class="media-row">
+          <div class="preview-wrap">
+            <img src="tag_carrera_preview.png" alt="Tag Carrera preview" loading="lazy">
+          </div>
+          <div class="qr-wrap">
+            <img class="qr-img" src="qr/tag-carrera-zps.png" data-zps="qr/tag-carrera-zps.png" data-nxp="qr/tag-carrera-nxp.png" alt="Tag Carrera permanent install QR" width="200" height="200" loading="lazy">
+            <span class="qr-arch-label">ZPS (T-Rex 3 / Balance 2+)</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-copy" data-zps="zpkd1://apopovsky.github.io/AmazfitWatchfaces/packages/tag-carrera-zps.zpk" data-nxp="zpkd1://apopovsky.github.io/AmazfitWatchfaces/packages/tag-carrera-nxp.zpk">Copy zpkd1:// link</button>
+          <a class="btn-link dl-link" href="packages/tag-carrera-zps.zpk" data-zps="packages/tag-carrera-zps.zpk" data-nxp="packages/tag-carrera-nxp.zpk" download>Download .zpk</a>
+          <a class="btn-link" href="https://github.com/apopovsky/AmazfitWatchfaces/tree/main/wf-tag-carrera" target="_blank" rel="noopener">Source</a>
+        </div>
+        <p class="meta-links">AmazfitWatchfaces: <a href="https://amazfitwatchfaces.com/t-rex/view/20290" target="_blank" rel="noopener">T-Rex 3 Pro 48mm</a> · <a href="https://amazfitwatchfaces.com/t-rex/view/20291" target="_blank" rel="noopener">T-Rex 3</a></p>
+      </article>
+      <article class="card" id="tactical">
+        <div class="card-head">
+          <h2><a href="#tactical">TR3X Tactical</a></h2>
+          <span class="badge">v2.0.0</span>
+        </div>
+        <p class="tagline">60-tick bezel ring, 10-segment battery arc, chamfered boxes, 7-zone editor, weather &amp; live HR sparkline. Also in Zepp Store.</p>
+        <div class="media-row">
+          <div class="preview-wrap">
+            <img src="tactical_preview.png" alt="TR3X Tactical preview" loading="lazy">
+          </div>
+          <div class="qr-wrap">
+            <img class="qr-img" src="qr/tactical-zps.png" data-zps="qr/tactical-zps.png" data-nxp="qr/tactical-nxp.png" alt="TR3X Tactical permanent install QR" width="200" height="200" loading="lazy">
+            <span class="qr-arch-label">ZPS (T-Rex 3 / Balance 2+)</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-copy" data-zps="zpkd1://apopovsky.github.io/AmazfitWatchfaces/packages/tactical-zps.zpk" data-nxp="zpkd1://apopovsky.github.io/AmazfitWatchfaces/packages/tactical-nxp.zpk">Copy zpkd1:// link</button>
+          <a class="btn-link dl-link" href="packages/tactical-zps.zpk" data-zps="packages/tactical-zps.zpk" data-nxp="packages/tactical-nxp.zpk" download>Download .zpk</a>
+          <a class="btn-link" href="https://github.com/apopovsky/AmazfitWatchfaces/tree/main/wf-tactical-amber" target="_blank" rel="noopener">Source</a>
+        </div>
+        <p class="meta-links">AmazfitWatchfaces: <a href="https://amazfitwatchfaces.com/t-rex/view/20292" target="_blank" rel="noopener">T-Rex 3 Pro 48mm</a> · <a href="https://amazfitwatchfaces.com/t-rex/view/20293" target="_blank" rel="noopener">T-Rex 3</a></p>
+      </article>
+      <article class="card" id="lavender">
+        <div class="card-head">
+          <h2><a href="#lavender">TR3X Lavender</a></h2>
+          <span class="badge">v2.0.2</span>
+        </div>
+        <p class="tagline">Thin side arcs for steps &amp; calories, weather with night status, 3 customizable color zones, 4 biometric slots &amp; Solid/Outline clock.</p>
+        <div class="media-row">
+          <div class="preview-wrap">
+            <img src="lavender_preview.png" alt="TR3X Lavender preview" loading="lazy">
+          </div>
+          <div class="qr-wrap">
+            <img class="qr-img" src="qr/lavender-zps.png" data-zps="qr/lavender-zps.png" data-nxp="qr/lavender-nxp.png" alt="TR3X Lavender permanent install QR" width="200" height="200" loading="lazy">
+            <span class="qr-arch-label">ZPS (T-Rex 3 / Balance 2+)</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-copy" data-zps="zpkd1://apopovsky.github.io/AmazfitWatchfaces/packages/lavender-zps.zpk" data-nxp="zpkd1://apopovsky.github.io/AmazfitWatchfaces/packages/lavender-nxp.zpk">Copy zpkd1:// link</button>
+          <a class="btn-link dl-link" href="packages/lavender-zps.zpk" data-zps="packages/lavender-zps.zpk" data-nxp="packages/lavender-nxp.zpk" download>Download .zpk</a>
+          <a class="btn-link" href="https://github.com/apopovsky/AmazfitWatchfaces/tree/main/wf-dual-lavender" target="_blank" rel="noopener">Source</a>
+        </div>
+        <p class="meta-links">AmazfitWatchfaces: <a href="https://amazfitwatchfaces.com/t-rex/view/20294" target="_blank" rel="noopener">T-Rex 3 Pro 48mm</a> · <a href="https://amazfitwatchfaces.com/t-rex/view/20295" target="_blank" rel="noopener">T-Rex 3</a></p>
+      </article>
+      <article class="card" id="illuminator">
+        <div class="card-head">
+          <h2><a href="#illuminator">TR3X Illuminator</a></h2>
+          <span class="badge">v1.0.4</span>
+        </div>
+        <p class="tagline">Ribbed dark faceplate, weather trapezoid, 2x2 customizable biometric LCD grid, 12-segment battery radar dial &amp; curved 7-segment clock.</p>
+        <div class="media-row">
+          <div class="preview-wrap">
+            <img src="illuminator_preview.png" alt="TR3X Illuminator preview" loading="lazy">
+          </div>
+          <div class="qr-wrap">
+            <img class="qr-img" src="qr/illuminator-zps.png" data-zps="qr/illuminator-zps.png" data-nxp="qr/illuminator-nxp.png" alt="TR3X Illuminator permanent install QR" width="200" height="200" loading="lazy">
+            <span class="qr-arch-label">ZPS (T-Rex 3 / Balance 2+)</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-copy" data-zps="zpkd1://apopovsky.github.io/AmazfitWatchfaces/packages/illuminator-zps.zpk" data-nxp="zpkd1://apopovsky.github.io/AmazfitWatchfaces/packages/illuminator-nxp.zpk">Copy zpkd1:// link</button>
+          <a class="btn-link dl-link" href="packages/illuminator-zps.zpk" data-zps="packages/illuminator-zps.zpk" data-nxp="packages/illuminator-nxp.zpk" download>Download .zpk</a>
+          <a class="btn-link" href="https://github.com/apopovsky/AmazfitWatchfaces/tree/main/wf-illuminator" target="_blank" rel="noopener">Source</a>
+        </div>
+        
+      </article>
+      <article class="card" id="alpine">
+        <div class="card-head">
+          <h2><a href="#alpine">TR3X Alpine</a></h2>
+          <span class="badge">v1.0.1</span>
+        </div>
+        <p class="tagline">High-contrast outdoor expedition layout with low/current/high temperature strip, 6 accent colors, 3 metric columns &amp; 2.8% OPR AOD.</p>
+        <div class="media-row">
+          <div class="preview-wrap">
+            <img src="alpine_preview.png" alt="TR3X Alpine preview" loading="lazy">
+          </div>
+          <div class="qr-wrap">
+            <img class="qr-img" src="qr/alpine-zps.png" data-zps="qr/alpine-zps.png" data-nxp="qr/alpine-nxp.png" alt="TR3X Alpine permanent install QR" width="200" height="200" loading="lazy">
+            <span class="qr-arch-label">ZPS (T-Rex 3 / Balance 2+)</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-copy" data-zps="zpkd1://apopovsky.github.io/AmazfitWatchfaces/packages/alpine-zps.zpk" data-nxp="zpkd1://apopovsky.github.io/AmazfitWatchfaces/packages/alpine-nxp.zpk">Copy zpkd1:// link</button>
+          <a class="btn-link dl-link" href="packages/alpine-zps.zpk" data-zps="packages/alpine-zps.zpk" data-nxp="packages/alpine-nxp.zpk" download>Download .zpk</a>
+          <a class="btn-link" href="https://github.com/apopovsky/AmazfitWatchfaces/tree/main/wf-alpine" target="_blank" rel="noopener">Source</a>
+        </div>
+        
+      </article>
+      <article class="card" id="minimal">
+        <div class="card-head">
+          <h2><a href="#minimal">TR3X Minimal</a></h2>
+          <span class="badge">v2.0.0</span>
+        </div>
+        <p class="tagline">Clean perimeter, rounded battery capsule, geometric digits, customizable color zones &amp; open 2x2 biometric grid.</p>
+        <div class="media-row">
+          <div class="preview-wrap">
+            <img src="minimal_preview.png" alt="TR3X Minimal preview" loading="lazy">
+          </div>
+          <div class="qr-wrap">
+            <img class="qr-img" src="qr/minimal-zps.png" data-zps="qr/minimal-zps.png" data-nxp="qr/minimal-nxp.png" alt="TR3X Minimal permanent install QR" width="200" height="200" loading="lazy">
+            <span class="qr-arch-label">ZPS (T-Rex 3 / Balance 2+)</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-copy" data-zps="zpkd1://apopovsky.github.io/AmazfitWatchfaces/packages/minimal-zps.zpk" data-nxp="zpkd1://apopovsky.github.io/AmazfitWatchfaces/packages/minimal-nxp.zpk">Copy zpkd1:// link</button>
+          <a class="btn-link dl-link" href="packages/minimal-zps.zpk" data-zps="packages/minimal-zps.zpk" data-nxp="packages/minimal-nxp.zpk" download>Download .zpk</a>
+          <a class="btn-link" href="https://github.com/apopovsky/AmazfitWatchfaces/tree/main/wf-minimal-grid" target="_blank" rel="noopener">Source</a>
+        </div>
+        
+      </article>
+    </main>
+
+    <footer>
+      <p>
+        Source code &amp; issues: <a href="https://github.com/apopovsky/AmazfitWatchfaces" target="_blank" rel="noopener">github.com/apopovsky/AmazfitWatchfaces</a> ·
+        Support: <a href="https://ko-fi.com/apopovsky" target="_blank" rel="noopener">Ko-fi</a> ·
+        <a href="https://cafecito.app/apopovsky" target="_blank" rel="noopener">Cafecito</a>
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const ARCH_LABELS = {
+        zps: "ZPS (T-Rex 3 / Balance 2+)",
+        nxp: "NXP (Balance 1 / Cheetah Pro)"
+      };
+      const buttons = document.querySelectorAll(".arch-btn");
+      function applyArch(arch) {
+        buttons.forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.arch === arch));
+        });
+        document.querySelectorAll(".qr-img").forEach((img) => {
+          img.src = img.dataset[arch] || img.dataset.zps;
+        });
+        document.querySelectorAll(".qr-arch-label").forEach((el) => {
+          el.textContent = ARCH_LABELS[arch];
+        });
+        document.querySelectorAll(".btn-copy").forEach((btn) => {
+          btn.dataset.activeUrl = btn.dataset[arch] || btn.dataset.zps;
+        });
+        document.querySelectorAll(".dl-link").forEach((a) => {
+          a.href = a.dataset[arch] || a.dataset.zps;
+        });
+        try { localStorage.setItem("tr3x_arch", arch); } catch (_) {}
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => applyArch(btn.dataset.arch));
+      });
+
+      document.querySelectorAll(".btn-copy").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const url = btn.dataset.activeUrl || btn.dataset.zps;
+          try {
+            await navigator.clipboard.writeText(url);
+            const old = btn.textContent;
+            btn.textContent = "Copied!";
+            setTimeout(() => { btn.textContent = old; }, 1500);
+          } catch (_) {
+            prompt("Copy zpkd1:// link:", url);
+          }
+        });
+      });
+
+      let saved = "zps";
+      try { saved = localStorage.getItem("tr3x_arch") || "zps"; } catch (_) {}
+      applyArch(saved === "nxp" ? "nxp" : "zps");
+    })();
+  </script>
+</body>
+</html>
