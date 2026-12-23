@@ -3,6 +3,7 @@ node_modules/
 dist/
 *.zab
 *.zpk
+!docs/packages/*.zpk
 
 # Local agent / editor config
 .agents/
