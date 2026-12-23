@@ -10,6 +10,7 @@ Custom Zepp OS watchfaces for **480×480 round Amazfit smartwatches** (Zepp OS 3
 | [TR3X World Timer](#tr3x-world-timer) | [`wf-world-timer`](wf-world-timer) | 1.5.3 |
 | [TR3X Illuminator](#tr3x-illuminator) | [`wf-illuminator`](wf-illuminator) | 1.0.3 |
 | [TR3X Alpine](#tr3x-alpine) | [`wf-alpine`](wf-alpine) | 1.0.1 |
+| [Tag Carrera](#tag-carrera) | [`wf-tag-carrera`](wf-tag-carrera) | 1.1.0 |
 
 ## How to install (QR)
 
@@ -75,6 +76,19 @@ High-contrast outdoor expedition digital layout with pure black AMOLED canvas, l
   - **3 bottom metric slots:** `Sunrise`, `Altitude`, `Sunset`, `Heart Rate`, `Steps`, `Calories`, `Distance`, `HRV`, `Resting HR`, `Energy`, `PAI`, `SpO2`, `Pressure`.
 
 <img src="docs/alpine_preview.png" width="320" alt="TR3X Alpine preview"> <img src="docs/alpine_qr.png" width="260" alt="TR3X Alpine install QR">
+
+## Tag Carrera
+
+Analog Glassbox chronograph watchface rendered at 4× supersampling with radial sunburst dial, domed outer tachymeter flange, 1/5th-second chronograph track, 12 faceted applied metallic indices, full-color shield logo, faceted metallic hands, 3 recessed concentric-azurage subdials, and minimal AOD (pure black + 12 perimeter 5-minute lines + outlined hour/minute hands, `2.50%` OPR).
+- **Supported devices (`480×480` round, Zepp OS 3.6+):** Amazfit T-Rex 3 Pro (48mm), T-Rex Ultra 2, T-Rex 3, Balance series, Cheetah Pro / 2 Ultra, Active Max.
+- **Customizable on the watch:**
+  - **10 Dial Colorways:** `Signature Blue`, `Black Motorsport`, `Teal Green`, `Silver Panda`, `Smoky Purple`, `18K Gold`, `Skipper Regatta`, `Glacier Ice`, `Taupe Sand`, `Porsche Orange`.
+  - **2 Configurable Subdials (9h & 3h, defaults `HRV` & `Resting HR`):** `HRV`, `Resting HR`, `Heart Rate`, `BioCharge`, `PAI`, `Steps`, `Calories`, `Distance`, `SpO2`, `Altitude` (with tap-to-open native app shortcuts).
+  - **Bottom Battery Subdial (6h):** 21-step metallic chronograph needle + digital `%` readout + tap shortcut.
+
+<img src="docs/tag_carrera_preview.png" width="320" alt="Tag Carrera preview"> <img src="docs/tag_carrera_qr.png" width="260" alt="Tag Carrera install QR">
+
+<img src="docs/tag_carrera_themes.png" width="760" alt="Tag Carrera 10 dial colorways">
 
 ---
 
